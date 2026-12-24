@@ -480,6 +480,7 @@
     }
     .modal-close:hover { background: var(--lime); color: #000; }
     .detail-media { aspect-ratio: 16 / 9; background: #000; position: relative; }
+    .detail-media > img { width: 100%; height: 100%; object-fit: cover; }
     .detail-media iframe { width: 100%; height: 100%; border: 0; display: block; }
     .detail-media.logo-media { aspect-ratio: 21 / 9; display: flex; align-items: center; justify-content: center; }
     .detail-media.logo-media img { height: 70%; aspect-ratio: 1; border-radius: 28px; object-fit: cover; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); }
@@ -568,7 +569,7 @@
       </div>
 
       <div class="stats">
-        <div class="stat"><strong id="projectCount">11</strong><span>Featured projects</span></div>
+        <div class="stat"><strong id="projectCount">12</strong><span>Featured projects</span></div>
         <div class="stat"><strong>VR · MR</strong><span>Meta Quest · HoloLens 2</span></div>
         <div class="stat"><strong>4</strong><span>Platforms: XR, PC, Web, Mobile</span></div>
       </div>
@@ -734,6 +735,7 @@
   <script>
     // Edit projects here.
     // youtube: list of { id, label } for YouTube videos. The first one is used as the card cover.
+    // cover: picture used as the card cover, for projects without a video.
     // logo: app logo shown instead of a video thumbnail. logoBg sets the background color.
     // wide: true makes the card take half a row.
     const projects = [
@@ -894,6 +896,26 @@
         tags: ["Unity", "C#", "Timeline", "GitHub"]
       },
       {
+        title: "BarcodeSwitch",
+        category: "mobile",
+        type: "Android App · Personal Project",
+        wide: true,
+        cover: "images/barcodeswitch-cover.jpg",
+        description: "An Android Home screen widget for Taiwan that keeps the e-invoice barcode and store membership cards in one place. Tap a key to switch, so only one barcode is on screen at checkout.",
+        about: "In Taiwan you often show two barcodes at checkout: your e-invoice carrier and the store's membership card. With several barcode widgets side by side on the Home screen, it is easy to scan the wrong one. BarcodeSwitch shows one barcode at a time in a single widget, and the whole widget changes color with the store you pick. It is a native Android app, free to download for personal use.",
+        highlights: [
+          "<b>One widget, any number of barcodes</b>, each with its own name and color",
+          "<b>Scan to add</b> with the camera, or read barcodes straight from a screenshot",
+          "<b>Eight barcode types</b>, including Code 39, Code 128, EAN-13 and QR code",
+          "<b>No account, no server</b>: the numbers are saved on the phone"
+        ],
+        role: ["Concept, product design and testing", "Built with AI-assisted development"],
+        year: "2026",
+        devices: "Android 12 or later",
+        tags: ["Kotlin", "Android", "Jetpack Compose", "App Widget", "ML Kit"],
+        link: { label: "Download on GitHub", url: "https://github.com/porhuat/BarcodeSwitch/releases/latest" }
+      },
+      {
         title: "Aihe Coffee",
         category: "mobile",
         type: "iOS App · Popularity Award",
@@ -964,6 +986,9 @@
       if (p.logo) {
         return `<img src="${p.logo}" alt="${p.title} logo" loading="lazy" class="${p.logoRounded ? "rounded" : ""}" onerror="this.remove()">`;
       }
+      if (p.cover) {
+        return `<img src="${p.cover}" alt="${p.title}" loading="lazy" onerror="this.remove()">`;
+      }
       if (p.youtube) {
         return `<img src="https://img.youtube.com/vi/${p.youtube[0].id}/hqdefault.jpg" alt="${p.title}" loading="lazy" onerror="this.remove()">`;
       }
@@ -1025,6 +1050,8 @@
 
       if (videos.length) {
         media = `<div class="detail-media" id="detailVideo">${videoFrame(videos[0].id)}</div>`;
+      } else if (p.cover) {
+        media = `<div class="detail-media"><img src="${p.cover}" alt="${p.title}"></div>`;
       } else if (p.logo) {
         media = `<div class="detail-media logo-media" style="background: ${p.logoBg || "#111"}"><img src="${p.logo}" alt="${p.title} logo"></div>`;
       } else {
