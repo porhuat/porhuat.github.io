@@ -14,6 +14,7 @@ html,body{height:100%}
 body{margin:0;overflow:hidden;background:#8fdcE6;color:var(--ink);color-scheme:light;font:16px/1.5 "Nunito Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,.name,.pin,.btn{font-family:"Baloo 2","Nunito Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas:active{cursor:grabbing}
 button,a.btn{font-size:16px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px}
@@ -68,6 +69,10 @@ body.touch #act{bottom:176px}
 #flat{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:14px;background:var(--paper);font-size:14px;font-weight:600;width:max-content;max-width:92vw}
 #turn{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:32px;background:#12343b;color:#fff;text-align:center;font-weight:600;pointer-events:auto}
 #turn svg{width:120px}
+#turn .btn{color:var(--ink)}
+#turn .safe{padding:10px 16px;border-radius:14px;background:var(--sun);color:var(--ink)}
+@media(max-height:700px){#turn svg{display:none}#turn{gap:9px}#turn p{font-size:16px}}
+#turn h2{margin:0;font-size:30px;line-height:1.1}
 #turn p{margin:0;max-width:30ch;font-size:18px}
 body.vr header,body.vr #intro,body.vr .pin,body.vr .say,body.vr .pad,body.vr #act,body.vr #keys,body.vr #card{display:none!important}
 @media(max-width:700px){
@@ -121,8 +126,11 @@ body.vr header,body.vr #intro,body.vr .pin,body.vr .say,body.vr .pad,body.vr #ac
   <p id="flat" hidden data-t>No motion sensor access. Drag to look around, or allow motion for this site.</p>
   <div id="turn">
     <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"><rect x="10" y="22" width="100" height="50" rx="9"/><path d="M60 22v50" stroke-dasharray="5 6"/><path d="M42 10c12-7 26-7 38 0m0 0-10 1m10-1-3-9" stroke="#ffc21a" stroke-linecap="round"/></svg>
-    <p data-t>Turn your phone sideways and slide it into a VR viewer.</p>
-    <p data-t>Look at a building for a moment to visit it. Hold the screen or the viewer's button to walk.</p>
+    <h2 data-t>Phone VR</h2>
+    <p class="safe" data-t>Stay seated, a swivel chair is best. You can't see the room around you, and real steps don't move you in VR.</p>
+    <p data-t>You need a phone VR viewer, the kind you slide your phone into. Without one, press Exit VR and choose Walk around.</p>
+    <p data-t>Turn your phone sideways and slide it into the viewer. If the picture stays upright, turn on auto-rotate.</p>
+    <p data-t>Look at a building for a moment to visit it. To walk, look down at Walk, then look where you want to go. Look down again to stop.</p>
     <button class="btn" id="exit2" type="button" style="position:static;transform:none;width:auto;padding:4px 18px;opacity:1" data-t>Exit VR</button>
   </div>
 </div>
@@ -149,14 +157,18 @@ const ZH = {
   "Walk around": "開始走走",
   "Phone VR": "手機 VR",
   "Jump": "跳",
+  "Stay seated, a swivel chair is best. You can't see the room around you, and real steps don't move you in VR.": "請坐著玩，旋轉椅最好。戴上後看不到周圍，而且真的走路在 VR 裡也不會前進。",
   "Exit VR": "離開 VR",
+  "Walk": "走路",
+  "Stop": "停下",
   "Building worlds you can step into.": "打造你能\n走進去的世界。",
   "XR software engineer and Unity game developer. Follow my work across Taiwan. I come from Penang, over the bridge.": "XR 軟體工程師、Unity 遊戲開發者。跟著地圖看我在台灣各地的作品，過了橋就是我的家鄉檳城。",
   "On a phone you can also step inside in VR.": "用手機打開，還可以進入 VR。",
   "Move: W A S D or click the ground. Jump: Space. Turn: drag.": "移動：W A S D 或點地面　跳：空白鍵　轉鏡頭：拖曳",
   "No motion sensor access. Drag to look around, or allow motion for this site.": "無法使用動作感應。可以拖曳轉頭，或允許這個網站使用動作感應。",
-  "Turn your phone sideways and slide it into a VR viewer.": "把手機轉橫，放進手機 VR 盒。",
-  "Look at a building for a moment to visit it. Hold the screen or the viewer's button to walk.": "盯著建築一下就會過去。按住螢幕或 VR 盒的按鈕可以走路。",
+  "You need a phone VR viewer, the kind you slide your phone into. Without one, press Exit VR and choose Walk around.": "需要手機 VR 盒（把手機放進去看的眼鏡）。沒有的話，請按「離開 VR」，再選「開始走走」。",
+  "Turn your phone sideways and slide it into the viewer. If the picture stays upright, turn on auto-rotate.": "把手機轉橫，放進 VR 盒。沒有自動轉的話，請打開手機的自動旋轉。",
+  "Look at a building for a moment to visit it. To walk, look down at Walk, then look where you want to go. Look down again to stop.": "盯著建築一下就會過去。想走路就低頭看「走路」，再抬頭看要去的方向；再低頭一次就停下。",
   "This device can't show the 3D island, but all my work is on the main page.": "這個裝置無法顯示 3D 小島，請到主頁看我的所有作品。",
   "Keep walking": "繼續走",
   "Back to map": "回到地圖",
@@ -1321,9 +1333,10 @@ cv.addEventListener('pointermove', e => {
 });
 const up = e => { ptrs.delete(e.pointerId); pinch = 0; };
 cv.addEventListener('pointercancel', up);
+cv.addEventListener('contextmenu', e => { if (touch) e.preventDefault(); });
 cv.addEventListener('pointerup', e => {
   const one = ptrs.size === 1; up(e);
-  if (moved > 8 || !one) return;
+  if (moved > (vr ? 40 : 8) || !one) return;
   if (vr) { if (performance.now() - heldAt < 300) choose(); return; }
   ray.setFromCamera(v2.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam);
   const h = ray.intersectObjects(hits)[0];
@@ -1686,21 +1699,31 @@ const ringG = new T.RingGeometry(0.045, 0.065, 48), ring = new T.Mesh(ringG, new
 reticle.renderOrder = ring.renderOrder = 10; vrObjs.add(reticle, ring);
 
 const room = new T.Group(); vrObjs.add(room);
-function setPlace(s, i = s?.of ? s.i : 0) {
+// Buttons near the feet: look down to walk, stop or leave. They work without touching the phone.
+const feet = new T.Group(); vrObjs.add(feet);
+let paces = 0, auto = false, away = false, feetYaw = 0, feetHits = [];
+function buildFeet() {
+  for (const m of feet.children) { m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); }
+  feet.clear();
+  const go = label(auto ? 'Stop' : 'Walk', auto ? '#ff8f7a' : '#ffc21a', 0.85), out = label('Exit VR', '#dff3f0', 0.6);
+  go.userData.walk = true; out.userData.exit = true; go.position.set(0, 0.12, 0); out.position.set(0, -0.14, 0.02);
+  feet.add(go, out); feetHits = [go, out];
+}
+function setPlace(s, i = s?.of ? s.i : 0, stay = false) {
+  auto = away = false; room.visible = true; buildFeet();
   const co = s && company(s); if (s) s = placeOf(co, i);
   vrStop = s;
   room.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } });
   room.clear(); targets = [];
   const w = co?.works[i];
   if (!s) {
-    head.pos.set(CITY.x, 1.7, CITY.z);
+    if (!stay) head.pos.set(CITY.x, 1.7, CITY.z);
     for (const q of STOPS) {
       const v = new T.Vector3(q.at[0], 0, q.at[1]).sub(head.pos).setY(0), far = v.length(), m = label(q.pin, '#fffdf6', Math.min(far, 60) * 0.3);
       m.position.copy(head.pos).addScaledVector(v.normalize(), Math.min(far * 0.94, 60)).setY(far > 60 ? 17 : q.h + 1);
       m.lookAt(head.pos); m.userData.stop = q; room.add(m); targets.push(m);
     }
     for (const h of hits) targets.push(h);
-    const x = label('Exit VR', '#ffc21a', 1); x.position.set(0, 0.12, -1.25); x.rotation.x = -1.2; x.userData.exit = true; room.add(x); targets.push(x);
     return;
   }
   // stand inside the ring road, or on the grass in front of the stilt house
@@ -1732,6 +1755,7 @@ function choose() {
   if (!aim || jump) return;
   const u = aim.userData;
   if (u.exit) return leaveVR();
+  if (u.walk) { auto = !auto; dwell = 0; aim = null; buildFeet(); sfx('jump'); return; }
   jump = { to: u.stop || null, i: u.i, done: false }; dwell = 0; aim = null;
 }
 
@@ -1748,14 +1772,17 @@ function onTilt(e) {
 let lock = null, tiltAt = 0;
 async function enterVR() {
   firstSound();
-  // iPhone only allows motion access when it is asked for inside the tap
-  try { const D = window.DeviceOrientationEvent; if (D?.requestPermission) await D.requestPermission(); } catch {}
+  // Both requests must start inside the tap itself. Waiting for one first can make the browser refuse the other.
+  let motion, full;
+  try { motion = window.DeviceOrientationEvent?.requestPermission?.(); } catch {}
+  try { full = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
+  full?.catch(() => {}); try { await motion; } catch {}
   if (current) close();
   vr = true; head.live = false; head.base = null; head.yaw = head.pitch = 0; fade = 1; jump = null; dwell = 0; aim = null;
   addEventListener('deviceorientation', onTilt);
   document.body.classList.add('vr'); $('vr').hidden = false; vrObjs.visible = true; me.visible = false;
   setPlace(null); size(); scene.fog.near = 70; scene.fog.far = 330; tiltAt = performance.now();
-  try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch {}
+  try { await full; await screen.orientation?.lock?.('landscape'); } catch {}
   try { lock = await navigator.wakeLock?.request('screen'); } catch {}
   if (!vr) { lock?.release(); lock = null; }
 }
@@ -1815,14 +1842,21 @@ function drawVR(dt) {
   } else fade = Math.max(0, fade - dt * 2);
   aimSun(head.pos.x, head.pos.z, 40);
   fwd.set(0, 0, -1).applyQuaternion(eye.quaternion); right.set(1, 0, 0).applyQuaternion(eye.quaternion);
-  // hold to walk where you look
-  if (ptrs.size && moved < 8 && !jump && performance.now() - heldAt > 300) { const l = Math.hypot(fwd.x, fwd.z) || 1; step(head.pos, fwd.x / l * 3 * dt, fwd.z / l * 3 * dt, 0.5); dwell = 0; }
+  // walk where you look, either switched on at the feet or while the screen is held
+  const down = fwd.y < -0.42, hold = ptrs.size > 0 && (head.live || moved < 14) && performance.now() - heldAt > 300;
+  if (!down) { const y = Math.atan2(-fwd.x, -fwd.z); feetYaw = turnTo(feetYaw, y, Math.min(1, dt * 6)); }
+  if (!jump && (hold || auto && !down)) {
+    const l = Math.hypot(fwd.x, fwd.z) || 1, went = step(head.pos, fwd.x / l * 3.2 * dt, fwd.z / l * 3.2 * dt, 0.5);
+    away = true; room.visible = false; dwell = 0;
+    paces += went; if (paces > 1.5) { paces = 0; sfx('step', ground(head.pos.x, head.pos.z) > 0.05); }
+  } else if (away && !auto && !hold && !jump) setPlace(null, 0, true);
   head.pos.y += ((ground(head.pos.x, head.pos.z) ?? 0) + 1.7 - head.pos.y) * Math.min(1, dt * 8);
   ray.set(head.pos, fwd);
+  feet.position.set(head.pos.x - Math.sin(feetYaw) * 1.45, head.pos.y - 1.3, head.pos.z - Math.cos(feetYaw) * 1.45); feet.lookAt(head.pos);
   vrObjs.updateMatrixWorld();
-  const h = jump ? null : ray.intersectObjects(targets, false)[0], o = h?.object || null;
+  const h = jump ? null : ray.intersectObjects(room.visible ? [...feetHits, ...targets] : feetHits, false)[0], o = h?.object || null;
   if (o?.userData.stop !== aim?.userData.stop || !o !== !aim || (o && !o.userData.stop && o !== aim)) dwell = 0;
-  aim = o; dwell = o ? dwell + dt / 1.6 : 0;
+  aim = o; dwell = o ? dwell + dt / (o.userData.walk ? 0.9 : 1.6) : 0;
   const d = o ? Math.min(h.distance * 0.96, 12) : 5;
   for (const m of [reticle, ring]) { m.position.copy(head.pos).addScaledVector(fwd, d); m.quaternion.copy(eye.quaternion); m.scale.setScalar(d * 0.55); }
   ringG.setDrawRange(0, Math.floor(Math.min(dwell, 1) * 48) * 6);
