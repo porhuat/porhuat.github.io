@@ -6,6 +6,14 @@
 <title>Por Huat's island</title>
 <meta name="claude:search" content="An interactive 3D portfolio: two toy-style islands in a turquoise sea joined by a bridge. One is shaped like Taiwan, where each company or school is a building with its projects, the other has shophouses, stilt houses, a pagoda hill and a food stall. Visitors walk a small character around, talk to people, kick a ball, and pick a building to read about the project inside it. On a phone it can switch to a split-screen VR view for a cardboard-style headset, where looking at something selects it. Has a day and a night look, and switches between English and Traditional Chinese.">
 <meta name="description" content="Por Huat, XR software engineer and Unity game developer. A small island with my work inside, on screen or in phone VR.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://porhuat.github.io/world.html">
+<meta property="og:title" content="Welcome to my island CV | Por Huat">
+<meta property="og:description" content="Walk around Taiwan and Penang in 3D and see the VR, MR and games I have made.">
+<meta property="og:image" content="https://porhuat.github.io/island-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
 <style>
 :root{--ink:#12343b;--paper:#fffdf6;--sun:#ffc21a;--coral:#e4543c;--soft:#48666b}
@@ -149,6 +157,19 @@ const touch = matchMedia('(pointer:coarse)').matches;
 
 // Chinese for every English text on the page. The English text is the key, so change both together.
 const ZH = {
+  "Study": "就讀",
+  "Lab": "實驗室",
+  "Role": "職位",
+  "From 2013": "2013 年起",
+  "Master's, Toy and Game Design": "碩士，玩具與遊戲設計研究所",
+  "Think Abit Lab": "微想實驗室",
+  "Taipei, Taiwan": "台灣台北",
+  "Zhongli, Taoyuan": "桃園中壢",
+  "Xinyi, Taipei": "台北信義",
+  "Game programmer": "遊戲程式設計師",
+  "Software engineer": "軟體工程師",
+  "I built commissioned VR projects on my own, from hospitals to tourism": "獨立開發各種委託的 VR 專案，從醫療到觀光都有",
+  "I made VR and MR training apps, and the backend of a device management platform": "開發 VR、MR 訓練應用，以及裝置管理平台的後端",
   "Map": "地圖",
   "Turn sound on": "開啟聲音",
   "Turn sound off": "關閉聲音",
@@ -260,10 +281,11 @@ const ZH = {
   "Results tracked with Firebase and Google Sheets": "用 Firebase 和 Google Sheets 記錄成效",
   "Chinese Culture University": "中國文化大學",
   "NTUE": "國北教大",
+  "Master's": "碩士",
   "Da'an": "大安",
   "National Taipei University of Education": "國立臺北教育大學",
   "February 2021 to February 2023": "2021 年 2 月至 2023 年 2 月",
-  "Master's degree, and game developer at Think Abit Lab": "碩士，並在微想實驗室擔任遊戲開發",
+  "My master's degree in Toy and Game Design. I was also a game developer at Think Abit Lab": "我的碩士，讀玩具與遊戲設計研究所。同時在微想實驗室擔任遊戲開發",
   "Microscope VR: The Mystery Toast": "顯微鏡瞧瞧：賽恩思的神祕吐司",
   "Self-learning VR for 7th-grade biology. Students find out how moisture grows mold and learn to use two kinds of microscope.": "國中七年級生物的自學 VR。學生探究水分如何影響黴菌生長，並學會操作兩種顯微鏡。",
   "Seven steps of the scientific method": "科學方法七步驟",
@@ -426,7 +448,7 @@ const STOPS = [
     text: 'My first job in games: client-side programming on a mobile card game, side by side with the design and art teams.',
     list: ['Battle system and level chapters', 'Card backpack, player naming and NPC dialogue', 'Server protocols that keep player data and cards in sync'],
     facts: { 'My part': 'Client-side programmer', Year: '2019 to 2020', 'Built with': 'Unity, C#, SVN' } }] },
-  { id: 'hospital', side: -1, pin: 'Shining Technology', area: 'Zhongli', org: 'Shining Technology', when: 'April 2020 to May 2021', role: 'Game programmer, solo developer of commissioned VR projects', w: 12, h: 11.5, view: 17, works: [{
+  { id: 'hospital', side: -1, pin: 'Shining Technology', area: 'Zhongli', org: 'Shining Technology', when: 'April 2020 to May 2021', role: 'I built commissioned VR projects on my own, from hospitals to tourism', info: { Role: 'Game programmer', Years: '2020 to 2021', Where: 'Zhongli, Taoyuan' }, w: 12, h: 11.5, view: 17, works: [{
     title: 'Tracheostomy Suction VR Training',
     text: 'Nursing students rehearse the full suction procedure in VR, and teachers can see how each student did.',
     list: ['Full clinical workflow, from preparation to observation', 'Every action is checked and sent to a backend', "Adjust oxygen flow and check the patient's heart rate"],
@@ -451,7 +473,7 @@ const STOPS = [
     text: 'Teacher training in VR: practice asking questions out loud, with speech recognition listening in.',
     list: ['Azure speech recognition', 'Results tracked with Firebase and Google Sheets'],
     facts: { 'My part': 'Solo developer', Client: 'Chinese Culture University', 'Built with': 'Unity, C#, Azure Speech SDK' } }] },
-  { id: 'school', pin: 'NTUE', area: "Da'an", org: 'National Taipei University of Education', when: 'February 2021 to February 2023', role: "Master's degree, and game developer at Think Abit Lab", w: 12, h: 11, view: 17, works: [{
+  { id: 'school', pin: 'NTUE', area: "Da'an", note: "Master's", org: 'National Taipei University of Education', when: 'February 2021 to February 2023', role: "My master's degree in Toy and Game Design. I was also a game developer at Think Abit Lab", info: { Study: "Master's, Toy and Game Design", Lab: 'Think Abit Lab', Years: '2021 to 2023', Where: 'Taipei, Taiwan' }, w: 12, h: 11, view: 17, works: [{
     title: 'Microscope VR: The Mystery Toast',
     text: 'Self-learning VR for 7th-grade biology. Students find out how moisture grows mold and learn to use two kinds of microscope.',
     list: ['Seven steps of the scientific method', 'Three learning units with practice levels', 'Shown at the Huashan exhibition'],
@@ -481,7 +503,7 @@ const STOPS = [
     text: "A Ministry of Education learning project. I connected the backend that records each student's actions and progress.",
     list: ['Backend API integration', 'Learning progress records'],
     facts: { 'My part': 'Backend integration', For: 'Ministry of Education', 'Built with': 'Unity, C#' } }] },
-  { id: 'tower', side: 1, pin: 'I-PLANET', area: 'Xinyi', org: 'I-PLANET International', when: 'February 2023 to January 2025', role: 'Software engineer: VR, MR and backend', w: 11, h: 21, view: 24, works: [{
+  { id: 'tower', side: 1, pin: 'I-PLANET', area: 'Xinyi', org: 'I-PLANET International', when: 'February 2023 to January 2025', role: 'I made VR and MR training apps, and the backend of a device management platform', info: { Role: 'Software engineer', Years: '2023 to 2025', Where: 'Xinyi, Taipei' }, w: 11, h: 21, view: 24, works: [{
     title: 'Barista Latte Art Training',
     text: 'A mixed reality trainer for HoloLens 2. Beginners practice pouring at a real counter without wasting milk and beans.',
     list: ['Virtual equipment stays locked to the real counter', 'Checks how hard the coffee is tamped', 'Detects the path of your latte art pour'],
@@ -524,20 +546,20 @@ const STOPS = [
   { id: 'sumsun', life: true, side: 1, pin: 'Sum Sun', area: '2001 to 2006', org: 'SJK (C) Sum Sun', when: '2001 to 2006', role: 'Primary school', w: 9.6, h: 9, view: 15, works: [{
     title: 'Sum Sun Primary School',
     text: 'My primary school in Penang. I spent all six years here, from 2001 to 2006.',
-    list: [], facts: { School: 'SJK (C) Sum Sun', Years: '2001 to 2006', Where: 'Penang, Malaysia' } }] },
+    list: [], facts: { Study: 'Primary school', Years: '2001 to 2006', Where: 'Penang, Malaysia' } }] },
   { id: 'hengee', life: true, side: -1, pin: 'Heng Ee', area: '2007 to 2012', org: 'Heng Ee High School', when: '2007 to 2012', role: 'Secondary school', w: 10.4, h: 10.5, view: 17, works: [{
     title: 'Heng Ee High School',
     text: 'My secondary school in Penang. I was here from 2007 to 2012.',
-    list: [], facts: { School: 'SMJK Heng Ee', Years: '2007 to 2012', Where: 'Penang, Malaysia' } }] },
+    list: [], facts: { Study: 'Secondary school', Years: '2007 to 2012', Where: 'Penang, Malaysia' } }] },
   { id: 'lunghwa', life: true, side: -1, pin: 'Lunghwa', area: 'Taoyuan, 2013', org: 'Lunghwa University of Science and Technology', when: 'from 2013', role: 'Overseas Youth Vocational Training Program', w: 11, h: 10.5, view: 17, works: [{
     title: 'Lunghwa University of Science and Technology',
     text: 'Where Taiwan and games began for me. I joined the very first overseas youth class of the game department.',
     list: ['First class at Lunghwa, 32nd term of the national program', 'Mobile game design and production'],
-    facts: { Department: 'Multimedia and Game Development Science', Program: 'Overseas Youth Vocational Training', Started: '2013', Where: 'Taoyuan, Taiwan' }, link: ['Visit the department', 'https://mg.lhu.edu.tw/'] }] },
+    facts: { Study: 'Multimedia and Game Development Science', Program: 'Overseas Youth Vocational Training', Years: 'From 2013', Where: 'Taoyuan, Taiwan' }, link: ['Visit the department', 'https://mg.lhu.edu.tw/'] }] },
   { id: 'hcu', life: true, side: -1, pin: 'Hsuan Chuang', area: 'Hsinchu, 2014 to 2019', org: 'Hsuan Chuang University', when: '2014 to 2019', role: "Bachelor's degree", w: 11, h: 11, view: 17, works: [{
     title: 'Hsuan Chuang University',
     text: "My bachelor's degree in Visual Communication Design, in the digital group.",
-    list: [], facts: { Degree: "Bachelor's, Visual Communication Design", Group: 'Digital', Years: '2014 to 2019', Where: 'Hsinchu, Taiwan' } }] }
+    list: [], facts: { Study: "Bachelor's, Visual Communication Design", Group: 'Digital', Years: '2014 to 2019', Where: 'Hsinchu, Taiwan' } }] }
 ];
 // Smaller buildings that open one project of a company nearby. i: position in its works list.
 const SIDE = [
@@ -1271,6 +1293,7 @@ for (const s of STOPS) {
 }
 const el = (t, txt, cls) => { const e = document.createElement(t); if (txt) e.textContent = tr(txt); if (cls) e.className = cls; return e; };
 function row(...items) { const n = el('div', '', 'row'); n.append(...items); return n; }
+function table(facts) { const d = el('dl'); for (const k in facts) d.append(el('dt', k), el('dd', facts[k])); return d; }
 function button(txt, fn, cls = 'btn') { const b = el('button', txt, cls); b.onclick = fn; return b; }
 // Opens a building. Without i, a company with several projects shows its list first.
 function open(p, i = p.of ? p.i : p.works[1] ? -1 : 0) {
@@ -1284,13 +1307,15 @@ function open(p, i = p.of ? p.i : p.works[1] ? -1 : 0) {
   const back = button(walk ? 'Keep walking' : 'Back to map', close), w = co.works[i], h = el('h2', w ? w.title : co.org); h.tabIndex = -1;
   if (!w) {
     const n = el('div', '', 'all'); co.works.forEach((q, j) => n.append(button(q.title, () => open(co, j), '')));
-    c.append(el('p', pair(co.area, co.when), 'where'), h, el('p', tr(co.role) + (zh ? '。' : '.')), el('h3', count(co.works.length)), n, row(back));
+    c.append(h, el('p', tr(co.role) + (zh ? '。' : '.')));
+    if (co.info) c.append(table(co.info));
+    c.append(el('h3', count(co.works.length)), n, row(back));
   } else {
-    if (co.id !== 'home') { const k = co.works[1] ? button(zh ? '← ' + tr(co.pin) + '的 ' + co.works.length + ' 個作品' : 'All ' + co.works.length + (co.id === 'street' ? ' of my own apps' : ' at ' + co.pin), () => open(co, -1), 'crumb') : null; c.append(k || el('p', pair(co.org, co.when), 'where')); }
+    if (co.id !== 'home' && !co.life) { const k = co.works[1] ? button(zh ? '← ' + tr(co.pin) + '的 ' + co.works.length + ' 個作品' : 'All ' + co.works.length + (co.id === 'street' ? ' of my own apps' : ' at ' + co.pin), () => open(co, -1), 'crumb') : null; c.append(k || el('p', pair(co.org, co.when), 'where')); }
     c.append(h, el('p', w.text));
     if (w.fig) { const f = el('div', '', 'fig'); f.append(el('b', w.fig[0]), tr(w.fig[1])); c.append(f); }
     if (w.list.length) { const ul = el('ul'); w.list.forEach(t => ul.append(el('li', t))); c.append(ul); }
-    const dl = el('dl'); for (const k in w.facts) dl.append(el('dt', k), el('dd', w.facts[k])); c.append(dl);
+    c.append(table(w.facts));
     const n = row(); if (w.link) { const a = el('a', w.link[0], 'btn go'); a.href = w.link[1]; a.target = '_blank'; a.rel = 'noopener'; n.append(a); }
     n.append(button('Next', () => open(...after(co, i))), back); c.append(n);
   }
@@ -1806,7 +1831,7 @@ function setLang() {
   $('lang').textContent = zh ? 'EN' : '中文'; $('lang').setAttribute('aria-label', zh ? 'Switch to English' : '切換成中文');
   $('night').textContent = tr(night ? 'Day' : 'Night');
   $('list').replaceChildren(el('span', zh ? '全部 ' + COUNT + ' 個作品' : `All ${COUNT} projects`, 'long'), el('span', zh ? '作品' : 'Projects', 'short'));
-  for (const s of STOPS) { const q = document.createElement('span'); q.textContent = tr(s.area) + (s.works[1] ? (zh ? '・' : ', ') + count(s.works.length) : ''); s.el.replaceChildren(tr(s.pin), q); s.wide = 0; }
+  for (const s of STOPS) { const q = document.createElement('span'); q.textContent = (s.note ? tr(s.note) + (zh ? '・' : ', ') : '') + tr(s.area) + (s.works[1] ? (zh ? '・' : ', ') + count(s.works.length) : ''); s.el.replaceChildren(tr(s.pin), q); s.wide = 0; }
   drawSigns(); showSound();
   if (listing) listAll(); else if (current) open(current.of || at_ >= 0 ? company(current) : current, at_);
 }
