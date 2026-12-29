@@ -1381,7 +1381,6 @@ addEventListener('blur', () => { keys.clear(); stick.x = stick.y = 0; });
 }
 // Sound. Everything is generated here, so there are no audio files to load.
 const snd = { ctx: null, on: true, at: 0, truck: 0, bar: 0, next: 0, tune: 0, note: 0, bird: 0, bug: 0, kick: 0, beep: false };
-try { snd.on = localStorage.getItem('sound') !== 'off'; } catch {}
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 function buildSound() {
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
@@ -1461,18 +1460,19 @@ function sound() {
   }
   if (night && now > snd.bug) { const f = 3900 + Math.random() * 500; for (let i = 0; i < 4; i++) tone(snd.life, f, now + i * 0.055, 0.045, 0.035, 'sine', 0, 0.012); snd.bug = now + 0.45 + Math.random() * 0.7; }
 }
-function setSound(v, first) {
-  snd.on = v; if (!first) try { localStorage.setItem('sound', v ? 'on' : 'off'); } catch {}
+function setSound(v) {
+  snd.on = v;
   if (v && !snd.ctx && !buildSound()) { $('sound').hidden = true; return; }
   if (snd.ctx) { snd.ctx.onstatechange = showSound; if (v) snd.ctx.resume(); snd.master.gain.setTargetAtTime(v ? 1.25 : 0, snd.ctx.currentTime, v ? 0.8 : 0.08); }
   showSound();
 }
 const playing = () => !!snd.ctx && snd.on && snd.ctx.state === 'running';
-function showSound() { const on = playing(); $('sound').setAttribute('aria-pressed', on); $('sound').setAttribute('aria-label', tr(on ? 'Turn sound off' : 'Turn sound on')); $('sound').title = tr(on ? 'Turn sound off' : 'Turn sound on'); }
+function showSound() { const on = snd.on; $('sound').setAttribute('aria-pressed', on); $('sound').setAttribute('aria-label', tr(on ? 'Turn sound off' : 'Turn sound on')); $('sound').title = tr(on ? 'Turn sound off' : 'Turn sound on'); }
+// while the browser still holds the sound back, the button starts it instead of muting it
 $('sound').onclick = () => setSound(!playing());
-// Sound is on unless someone turned it off before. Most browsers hold it back until the first tap or key,
+// Every visit starts with sound on. Most browsers hold it back until the first tap or key,
 // so try right away and again on the first touch anywhere on the page.
-const firstSound = () => { if (snd.on && !playing()) setSound(true, true); };
+const firstSound = () => { if (snd.on && !playing()) setSound(true); };
 for (const n of ['pointerup', 'touchend', 'keydown']) addEventListener(n, e => { if (!e.target.closest?.('#sound')) firstSound(); }, true);
 firstSound();
 document.addEventListener('visibilitychange', () => { if (snd.ctx) document.hidden ? snd.ctx.suspend() : snd.on && snd.ctx.resume(); });
