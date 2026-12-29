@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-view="map">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -47,15 +47,20 @@ body.night #intro h1,body.night #intro p{color:#fff}
 .pin:hover span{color:var(--ink)}
 .pin::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:var(--s,18px);margin-left:-1.5px;background:var(--paper)}
 .pin:hover{background:var(--sun)}.pin:hover::after{background:var(--sun)}
-body.open .pin,body.open #intro,body.walk #intro,body.open .say,body.open .pad{opacity:0;visibility:hidden}
+body.close #intro,body.open #keys,body.open .pin,body.open #intro,body.walk #intro,body.open .say,body.open .pad{opacity:0;visibility:hidden}
 #act{position:fixed;z-index:2;left:50%;bottom:30px;transform:translateX(-50%);max-width:calc(100vw - 32px);white-space:nowrap}
 #act:active{transform:translate(-50%,3px)}
 body.touch #act{bottom:176px}
+html[data-view=map] #keys{left:50%;transform:translateX(-50%);bottom:14px;white-space:nowrap;max-width:calc(100vw - 24px)}
+@media(max-width:700px){html[data-view=map] #intro{bottom:64px}html[data-view=map] #keys{font-size:13px}}
 #keys{position:fixed;z-index:1;left:24px;bottom:22px;margin:0;padding:6px 14px;border-radius:12px;background:var(--paper);font-size:14px;font-weight:600}
 .say{position:fixed;z-index:1;left:0;top:0;max-width:230px;padding:8px 14px;border-radius:16px 16px 16px 4px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;line-height:1.3;pointer-events:none}
 .pad{position:fixed;z-index:2;bottom:26px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #stick{left:24px;width:128px;height:128px;border-radius:50%;background:#fffdf699;border:3px solid var(--paper)}
 #stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--sun);box-shadow:0 4px 0 #0c2b3130}
+#ride{position:fixed;z-index:2;right:24px;bottom:22px;background:var(--sun)}
+body.touch #ride{bottom:126px}
+body.open #ride,body.vr #ride{display:none!important}
 #jump{right:24px;width:84px;height:84px;border-radius:50%;padding:0}
 .row.start{margin-top:4px}
 #card{position:fixed;z-index:3;right:20px;top:84px;max-height:calc(100% - 104px);width:min(400px,42vw);overflow:auto;padding:26px;border-radius:26px;background:var(--paper);box-shadow:0 8px 0 #0c2b3128}
@@ -118,14 +123,15 @@ body.vr header,body.vr #intro,body.vr .pin,body.vr .say,body.vr .pad,body.vr #ac
   <h1 data-t>Building worlds you can step into.</h1>
   <p id="lead">XR software engineer and Unity game developer. Follow my work across Taiwan. I come from Penang, over the bridge.</p>
   <div class="row start">
-    <button class="btn go" id="walk" type="button" data-t>Walk around</button>
+    <button class="btn go" id="walk" type="button" data-t>Walk in</button>
     <button class="btn" id="enter" type="button" hidden data-t>Phone VR</button>
   </div>
 </section>
 <button class="btn go" id="act" type="button" hidden></button>
-<p id="keys" hidden data-t>Move: W A S D or click the ground. Jump: Space. Turn: drag.</p>
+<p id="keys" hidden>Move: W A S D or click anywhere to go there. Scooter: R. Jump: Space. Turn: drag.</p>
 <div class="pad" id="stick" hidden aria-label="Move"><i></i></div>
 <button class="btn pad" id="jump" type="button" hidden data-t>Jump</button>
+<button class="btn" id="ride" type="button" hidden>Ride</button>
 
 <aside id="card" hidden aria-live="polite"></aside>
 
@@ -136,7 +142,7 @@ body.vr header,body.vr #intro,body.vr .pin,body.vr .say,body.vr .pad,body.vr #ac
     <svg viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"><rect x="10" y="22" width="100" height="50" rx="9"/><path d="M60 22v50" stroke-dasharray="5 6"/><path d="M42 10c12-7 26-7 38 0m0 0-10 1m10-1-3-9" stroke="#ffc21a" stroke-linecap="round"/></svg>
     <h2 data-t>Phone VR</h2>
     <p class="safe" data-t>Stay seated, a swivel chair is best. You can't see the room around you, and real steps don't move you in VR.</p>
-    <p data-t>You need a phone VR viewer, the kind you slide your phone into. Without one, press Exit VR and choose Walk around.</p>
+    <p data-t>You need a phone VR viewer, the kind you slide your phone into. Without one, press Exit VR and choose Walk in.</p>
     <p data-t>Turn your phone sideways and slide it into the viewer. If the picture stays upright, turn on auto-rotate.</p>
     <p data-t>Look at a building for a moment to visit it. To walk, look down at Walk, then look where you want to go. Look down again to stop.</p>
     <button class="btn" id="exit2" type="button" style="position:static;transform:none;width:auto;padding:4px 18px;opacity:1" data-t>Exit VR</button>
@@ -149,6 +155,8 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+// true: looking at the island from above. false: walking or in VR
+let GOD = true;
 // signs are drawn on canvases, so give the font a moment to arrive
 await Promise.race([document.fonts?.load('700 40px "Baloo 2"').catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
 const $ = id => document.getElementById(id);
@@ -183,7 +191,7 @@ const ZH = {
   "Turn sound off": "關閉聲音",
   "Night": "夜晚",
   "Day": "白天",
-  "Walk around": "開始走走",
+  "Walk in": "走進去",
   "Phone VR": "手機 VR",
   "Jump": "跳",
   "Stay seated, a swivel chair is best. You can't see the room around you, and real steps don't move you in VR.": "請坐著玩，旋轉椅最好。戴上後看不到周圍，而且真的走路在 VR 裡也不會前進。",
@@ -193,9 +201,13 @@ const ZH = {
   "Building worlds you can step into.": "打造你能\n走進去的世界。",
   "XR software engineer and Unity game developer. Follow my work across Taiwan. I come from Penang, over the bridge.": "XR 軟體工程師、Unity 遊戲開發者。跟著地圖看我在台灣各地的作品，過了橋就是我的家鄉檳城。",
   "On a phone you can also step inside in VR.": "用手機打開，還可以進入 VR。",
-  "Move: W A S D or click the ground. Jump: Space. Turn: drag.": "移動：W A S D 或點地面　跳：空白鍵　轉鏡頭：拖曳",
+  "Move: W A S D or click anywhere to go there. Scooter: R. Jump: Space. Turn: drag.": "移動：W A S D，或點哪裡就去哪裡　騎車：R　跳：空白鍵　轉鏡頭：拖曳",
+  "Ride": "騎車",
+  "Drag to move, pinch to zoom, twist to turn.": "拖曳移動、兩指縮放、兩指旋轉",
+  "Drag to move, scroll to zoom, right-drag to turn. Click a building.": "拖曳移動　滾輪縮放　右鍵拖曳旋轉　點建築看作品",
+  "Get off": "下車",
   "No motion sensor access. Drag to look around, or allow motion for this site.": "無法使用動作感應。可以拖曳轉頭，或允許這個網站使用動作感應。",
-  "You need a phone VR viewer, the kind you slide your phone into. Without one, press Exit VR and choose Walk around.": "需要手機 VR 盒（把手機放進去看的眼鏡）。沒有的話，請按「離開 VR」，再選「開始走走」。",
+  "You need a phone VR viewer, the kind you slide your phone into. Without one, press Exit VR and choose Walk in.": "需要手機 VR 盒（把手機放進去看的眼鏡）。沒有的話，請按「離開 VR」，再選「走進去」。",
   "Turn your phone sideways and slide it into the viewer. If the picture stays upright, turn on auto-rotate.": "把手機轉橫，放進 VR 盒。沒有自動轉的話，請打開手機的自動旋轉。",
   "Look at a building for a moment to visit it. To walk, look down at Walk, then look where you want to go. Look down again to stop.": "盯著建築一下就會過去。想走路就低頭看「走路」，再抬頭看要去的方向；再低頭一次就停下。",
   "This device can't show the 3D island, but all my work is on the main page.": "這個裝置無法顯示 3D 小島，請到主頁看我的所有作品。",
@@ -656,7 +668,24 @@ const glow2 = new T.PointLight('#ffb35c', 0, 26, 1.4); glow2.position.set(CITY.x
 scene.add(glow, glow2);
 
 const clay = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
-const pane = new T.MeshStandardMaterial({ color: '#6fb6c4', roughness: 0.25, emissive: '#ffc56b', emissiveIntensity: 0 });
+// While walking, anything between the camera and the figure gets a see-through hole, so nothing hides him
+const peek = { value: new T.Vector4(0, 0, -1, 0) };
+clay.onBeforeCompile = seeThrough;
+function seeThrough(m) {
+  m.uniforms.peek = peek;
+  m.vertexShader = m.vertexShader.replace('#include <common>', '#include <common>\nvarying float tall;').replace('#include <project_vertex>', `#include <project_vertex>
+vec4 wp=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+wp=instanceMatrix*wp;
+#endif
+tall=(modelMatrix*wp).y;`);
+  m.fragmentShader = m.fragmentShader.replace('#include <common>', '#include <common>\nvarying float tall;uniform vec4 peek;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+if(peek.w>0.&&tall>.7){vec3 q=-vViewPosition;float l=length(peek.xyz),t=dot(q,peek.xyz)/l;
+if(t<l-1.9){float a=length(q-peek.xyz/l*t)/max(t,.1)*l/peek.w;
+float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+if(smoothstep(.62,1.,a)<n*.98+.01)discard;}}`);
+}
+const pane = new T.MeshStandardMaterial({ color: '#6fb6c4', roughness: 0.25, emissive: '#ffc56b', emissiveIntensity: 0 }); pane.onBeforeCompile = seeThrough;
 
 // Collects coloured shapes and bakes them into one mesh, so a phone can draw it twice per frame.
 class Kit {
@@ -1258,10 +1287,10 @@ function ground(x, z) {
   return y;
 }
 // push a circle of radius r out of walls, trees and the truck
-function clear(p, r, skip) {
+function clear(p, r, planning) {
   let hit = null;
   const out = (nx, nz, d) => { p.x += nx * d; p.z += nz * d; hit = [nx, nz]; };
-  for (const o of solids) if (o !== skip) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001, m = o.r + r; if (d < m) out(dx / d, dz / d, m - d); }
+  for (const o of solids) if (!(planning && o.moving)) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 0.001, m = o.r + r; if (d < m) out(dx / d, dz / d, m - d); }
   for (const s of PLACES) {
     const w = WALLS[s.id]; let [x, z] = toLocal(s, p.x, p.z);
     const l = x + w[0] + r, q = w[0] + r - x, b = z - w[1] + r, f = w[2] + r - z, m = Math.min(l, q, b, f);
@@ -1319,7 +1348,8 @@ $('night').onclick = () => setNight(!night);
 let W = 1, H = 1, current = null, vr = false;
 const orbit = { yaw: 0, pitch: 0, zoom: 1 };
 // seen like a map, north at the top
-const home = () => { const n = innerWidth <= 700; orbit.yaw = n ? 0.02 : -0.06; orbit.pitch = n ? 0.92 : 0.8; }; home();
+const pan = { x: -36, z: -8 };
+const home = () => { const n = innerWidth <= 700; pan.x = n ? GOD ? -42 : -30 : -36; pan.z = GOD && n ? -4 : -8; orbit.zoom = GOD && n ? 1.32 : 1; orbit.yaw = n ? 0.02 : -0.06; orbit.pitch = n ? 0.92 : 0.8; }; home();
 const goal = { pos: new T.Vector3(), look: new T.Vector3(), ox: 0, oy: 0 }, view = { pos: new T.Vector3(-20, 190, 190), look: new T.Vector3(), ox: 0, oy: 0 };
 
 for (const s of STOPS) {
@@ -1335,10 +1365,12 @@ function button(txt, fn, cls = 'btn') { const b = el('button', txt, cls); b.oncl
 function open(p, i = p.of ? p.i : p.works[1] ? -1 : 0) {
   const co = company(p); if (i >= 0) p = placeOf(co, i);
   listing = false;
+  if (hero.ride && !GOD) setRide(false);
   const same = current === p; current = p; at_ = i; orbit.dy = 0; orbit.dp = 0; target = null; keys.clear();
   if (rail.ride) { rail.ride = false; me.visible = true; }
   // stand at the door
-  if (!same) { hero.p.set(p.at[0] + p.dir.x * 6.4 + p.dir.z * 1.6, 0, p.at[1] + p.dir.z * 6.4 - p.dir.x * 1.6); hero.yaw = Math.atan2(-p.dir.x, -p.dir.z); hero.vy = 0; hero.air = false; orbit.yaw = p.group.rotation.y; }
+  if (GOD) { if (!same) { touring = false; lastTouch = clk; goTo({ x: p.at[0] + p.dir.x * 6.4 + p.dir.z * 1.6, z: p.at[1] + p.dir.z * 6.4 - p.dir.x * 1.6 }); } }
+  else if (!same) { hero.p.set(p.at[0] + p.dir.x * 6.4 + p.dir.z * 1.6, 0, p.at[1] + p.dir.z * 6.4 - p.dir.x * 1.6); hero.yaw = Math.atan2(-p.dir.x, -p.dir.z); hero.vy = 0; hero.air = false; orbit.yaw = p.group.rotation.y; }
   const c = $('card'); c.replaceChildren(); c.hidden = false; c.scrollTop = 0;
   const back = button(walk ? 'Keep walking' : 'Back to map', close), w = co.works[i], h = el('h2', w ? w.title : co.org); h.tabIndex = -1;
   if (!w) {
@@ -1375,7 +1407,20 @@ function close() {
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') vr ? leaveVR() : !$('card').hidden && close(); });
 
-const ptrs = new Map(); let moved = 0, pinch = 0, heldAt = 0;
+const ptrs = new Map(); // move the map under the finger or the mouse
+const zooms = () => GOD ? [0.24, 1.45] : [0.45, 1.6]; let twist = 0;
+const reach = narrow => narrow ? 350 : Math.max(H < 480 ? 250 : 236, 345 / cam.aspect);
+function slide(dx, dy, zoom = orbit.zoom) {
+  const k = 2 * reach(innerWidth <= 700) * zoom * Math.tan(cam.fov * Math.PI / 360) / H, sn = Math.sin(orbit.yaw), cs = Math.cos(orbit.yaw), f = dy * k / Math.sin(orbit.pitch);
+  pan.x = T.MathUtils.clamp(pan.x - cs * dx * k - sn * f, -120, 50); pan.z = T.MathUtils.clamp(pan.z + sn * dx * k - cs * f, -95, 85);
+}
+function zoomAt(e) {
+  const z0 = orbit.zoom; orbit.zoom = T.MathUtils.clamp(z0 * Math.exp(e.deltaY * (GOD ? 0.0014 : 0.001)), ...zooms());
+  if (!GOD || current) return;
+  // zoom towards the mouse
+  lastTouch = clk; const q = 1 - orbit.zoom / z0; slide((W / 2 - e.clientX) * q, (H / 2 - e.clientY) * q, z0);
+}
+let moved = 0, pinch = 0, heldAt = 0;
 const ray = new T.Raycaster(), v2 = new T.Vector2();
 const cv = $('c');
 cv.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; heldAt = performance.now(); try { cv.setPointerCapture(e.pointerId); } catch {} });
@@ -1384,17 +1429,22 @@ cv.addEventListener('pointermove', e => {
   if (!p) return;
   const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
   if (vr) { if (!head.live) { head.yaw += dx * 0.005; head.pitch = T.MathUtils.clamp(head.pitch + dy * 0.005, -1.3, 1.3); } return; }
+  lastTouch = clk;
   if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (pinch) orbit.zoom = T.MathUtils.clamp(orbit.zoom * pinch / d, 0.45, 1.6);
+    if (GOD) {
+      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]); if (pinch) { orbit.yaw += Math.atan2(Math.sin(ang - twist), Math.cos(ang - twist)); slide(dx / 2, dy / 2); } twist = ang;
+    }
+    if (pinch) orbit.zoom = T.MathUtils.clamp(orbit.zoom * pinch / d, ...zooms());
     pinch = d; return;
   }
   if (current) { orbit.dy = T.MathUtils.clamp(orbit.dy - dx * 0.004, -0.8, 0.8); orbit.dp = T.MathUtils.clamp(orbit.dp + dy * 0.003, -0.15, 0.5); }
+  else if (GOD && !(e.buttons & 2) && !e.shiftKey) slide(dx, dy);
   else { orbit.yaw -= dx * 0.005; orbit.pitch = T.MathUtils.clamp(orbit.pitch + dy * 0.004, 0.12, 1.2); }
 });
 const up = e => { ptrs.delete(e.pointerId); pinch = 0; };
 cv.addEventListener('pointercancel', up);
-cv.addEventListener('contextmenu', e => { if (touch) e.preventDefault(); });
+cv.addEventListener('contextmenu', e => { if (touch || GOD) e.preventDefault(); });
 cv.addEventListener('pointerup', e => {
   const one = ptrs.size === 1; up(e);
   if (moved > (vr ? 40 : 8) || !one) return;
@@ -1404,40 +1454,45 @@ cv.addEventListener('pointerup', e => {
   const o = ray.ray, k = -o.origin.y / o.direction.y;
   if (current) return;
   // tap the ground to walk there, tap a building to open it
-  if (k > 0 && (!h || k < h.distance)) { const p = o.at(k, new T.Vector3()); if (ground(p.x, p.z) !== null) return goTo(p); }
+  if (k > 0 && (!h || k < h.distance)) { const p = o.at(k, new T.Vector3()); if (nearestCell(p.x, p.z, 22) >= 0) { touring = false; lastTouch = clk; if (GOD && e.button === 2) return; return goTo(p); } }
   if (h) open(h.object.userData.stop);
 });
-cv.addEventListener('wheel', e => { e.preventDefault(); orbit.zoom = T.MathUtils.clamp(orbit.zoom * Math.exp(e.deltaY * 0.001), 0.45, 1.6); }, { passive: false });
+document.addEventListener('wheel', e => { if (GOD && e.target.closest?.('.pin') && !current) { e.preventDefault(); zoomAt(e); } }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e); }, { passive: false });
 
 const tmp = new T.Vector3();
 let walk = false, near = null, stop_ = -1, target = null, stuck = 0;
-const hero = { p: new T.Vector3(CITY.x + 1.6, 0, CITY.z + 6), yaw: Math.PI, v: 0, vy: 0, phase: 0, air: false };
+const hero = { p: new T.Vector3(CITY.x + 1.6, 0, CITY.z + 6), yaw: Math.PI, v: 0, vy: 0, phase: 0, air: false, ride: false, byItself: false, lean: 0 };
 const keys = new Set(), stick = { x: 0, y: 0 };
 const bv = new T.Vector3(), bp = ball.position; let goalAt = -99, goals = 0, beepAt = -99;
 const dropBall = () => { bp.set(12, 1.6, -31); bv.set(0, 0, 0); }; dropBall();
 function setWalk(v) {
+  viewMap(!v); document.body.classList.remove('close');
   walk = v; document.body.classList.toggle('walk', v);
-  $('map').hidden = !v; $('stick').hidden = $('jump').hidden = !v || !touch; $('keys').hidden = !v || touch;
-  target = null; orbit.zoom = 1;
-  if (v) { orbit.pitch = 0.34; } else { home(); keys.clear(); }
+  $('map').hidden = !v; $('stick').hidden = $('jump').hidden = !v || !touch; $('keys').hidden = v && touch; showKeys();
+  target = null; path = []; orbit.zoom = 1; $('ride').hidden = !v; if (hero.ride) setRide(false);
+  if (v) { orbit.pitch = 0.66; orbit.yaw = 0; view.pos.sub(view.look).multiplyScalar(0.45).add(tmp.copy(hero.p)); view.look.copy(hero.p); } else { home(); keys.clear(); }
 }
 document.body.classList.toggle('touch', touch);
 $('walk').onclick = () => { firstSound(); setWalk(true); $('walk').blur(); };
 $('map').onclick = () => { if (current) close(); setWalk(false); };
+const stopTrip = () => { if (target) { target = null; path = []; if (hero.byItself) setRide(false); } };
 const act = () => near ? open(near) : stop_ >= 0 && board_(stop_);
 $('act').onclick = act;
-const jump_ = () => { if (!hero.air && !rail.ride) { hero.vy = 7.2; hero.air = true; sfx('jump'); } };
+const jump_ = () => { if (hero.ride) { sfx('horn'); return; } if (!hero.air && !rail.ride) { hero.vy = 7.2; hero.air = true; sfx('jump'); } };
 $('jump').addEventListener('pointerdown', jump_);
 $('jump').onclick = e => { if (!e.detail) jump_(); };
 const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 addEventListener('keydown', e => {
   if (vr || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (MOVE[e.code] && GOD) { if (!current) { slide(-MOVE[e.code][0] * 70, MOVE[e.code][1] * 70); e.preventDefault(); } return; }
   if (MOVE[e.code]) {
     if (current) { if (e.code.startsWith('Arrow')) return; close(); }
     if (!walk) { firstSound(); setWalk(true); }
-    document.activeElement?.blur?.(); keys.add(e.code); target = null; e.preventDefault();
+    document.activeElement?.blur?.(); keys.add(e.code); stopTrip(); e.preventDefault();
   } else if (current) return;
   else if (e.code === 'Space' && walk && !e.target.closest?.('button,a')) { jump_(); e.preventDefault(); }
+  else if (e.code === 'KeyR' && walk && !rail.ride && !e.repeat) { setRide(!hero.ride); e.preventDefault(); }
   else if ((e.code === 'KeyE' || e.code === 'Enter') && (near || stop_ >= 0) && walk && !e.target.closest?.('button,a')) { act(); e.preventDefault(); }
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -1447,7 +1502,7 @@ addEventListener('blur', () => { keys.clear(); stick.x = stick.y = 0; });
   const mv = e => {
     if (e.pointerId !== id) return;
     const b = st.getBoundingClientRect(); let x = (e.clientX - b.left - 64) / 46, y = (e.clientY - b.top - 64) / 46; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
-    stick.x = x; stick.y = -y; target = null; knob.style.transform = `translate(${x * 40}px,${y * 40}px)`;
+    stick.x = x; stick.y = -y; stopTrip(); knob.style.transform = `translate(${x * 40}px,${y * 40}px)`;
   };
   const end = e => { if (e.pointerId === id) { id = null; stick.x = stick.y = 0; knob.style.transform = ''; } };
   st.addEventListener('pointerdown', e => { id = e.pointerId; st.setPointerCapture(id); mv(e); });
@@ -1474,6 +1529,7 @@ function buildSound() {
   snd.noise = buf;
   const loop = (type, f, q, rate) => { const o = c.createBufferSource(), l = c.createBiquadFilter(), g = gain(0, snd.master); o.buffer = buf; o.loop = true; o.loopEnd = (n - 4000) / c.sampleRate; o.playbackRate.value = rate; l.type = type; l.frequency.value = f; l.Q.value = q; o.connect(l); l.connect(g); o.start(0, Math.random() * 4); return g; };
   snd.sea = loop('lowpass', 520, 0.3, 1); snd.wash = loop('bandpass', 1900, 0.5, 1.3); snd.wind = loop('bandpass', 380, 0.8, 0.7); snd.rail = loop('bandpass', 750, 0.7, 1.6);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; snd.motor = gain(0, snd.master); lp.connect(snd.motor); snd.motorHz = c.createOscillator(); snd.motorHz.type = 'sawtooth'; snd.motorHz.frequency.value = 55; snd.motorHz.connect(lp); snd.motorHz.start();
   return true;
 }
 // one plucked or blown note
@@ -1495,6 +1551,7 @@ const SFX = {
   kick() { tone(snd.fx, 190, snd.ctx.currentTime, 0.16, 0.5, 'sine', 60); puff(1500, 0.05, 0.4); },
   bonk() { const w = snd.ctx.currentTime; tone(snd.fx, 620, w, 0.22, 0.3, 'square', 170); tone(snd.fx, 1240, w + 0.03, 0.25, 0.12, 'sine', 900); },
   goal() { const w = snd.ctx.currentTime; [72, 76, 79, 84].forEach((m, i) => tone(snd.fx, hz(m), w + i * 0.1, i === 3 ? 0.8 : 0.25, 0.26, 'triangle')); },
+  horn() { const w = snd.ctx.currentTime; for (const f of [622, 784]) tone(snd.fx, f, w, 0.16, 0.1, 'square', 0, 0.01); },
   beep() { const w = snd.ctx.currentTime; for (const t0 of [0, 0.24]) for (const f of [415, 523]) tone(snd.fx, f, w + t0, 0.17, 0.12, 'square', 0, 0.01); }
 };
 const sfx = (name, a) => { if (hear()) SFX[name](a); };
@@ -1506,7 +1563,7 @@ let wander = 4;
 function sound() {
   if (!hear()) return;
   const c = snd.ctx, now = c.currentTime; if (now - snd.at < 0.1) return; snd.at = now;
-  const near = vr || walk || current, p = vr ? head.pos : hero.p, set = (g, v, k = 0.4) => g.gain.setTargetAtTime(v, now, k);
+  const near = vr || walk || current || GOD && orbit.zoom < 0.6, p = vr ? head.pos : !GOD ? hero.p : current ? { x: current.at[0], z: current.at[1] } : pan, set = (g, v, k = 0.4) => g.gain.setTargetAtTime(v, now, k);
   const swell = 0.55 + 0.45 * Math.sin(now * 0.55) * Math.sin(now * 0.21 + 1);
   let shore = 0.45; if (near) shore = T.MathUtils.clamp(1 - Math.min(Math.abs(coast(p.x, p.z)), Math.abs(Math.hypot(p.x - PEN.x, p.z - PEN.z) - 23)) / 26, 0.08, 1);
   set(snd.sea, shore * (0.15 + swell * 0.2)); set(snd.wash, shore * swell * swell * 0.14); set(snd.wind, near ? 0.1 + 0.08 * Math.sin(now * 0.3) : 0.2);
@@ -1515,6 +1572,7 @@ function sound() {
   snd.truck = song; set(snd.song, song * 0.42, 0.25); set(snd.music, 0.9 * (1 - song * 0.85), 0.8);
   if (snd.pan.pan) { tmp.copy(truck.position).project(vr ? eye : cam); snd.pan.pan.setTargetAtTime(T.MathUtils.clamp(tmp.z > 1 ? -tmp.x : tmp.x, -0.8, 0.8), now, 0.2); }
   const rd = near ? Math.hypot(cars[1].position.x - p.x, cars[1].position.z - p.z) : 99; set(snd.rail, rail.wait > 0 ? 0 : T.MathUtils.clamp(1 - rd / 24, 0, 1) ** 1.5 * 0.5, 0.3);
+  set(snd.motor, hero.ride && !vr && !current ? 0.07 + hero.v * 0.004 : 0, 0.12); snd.motorHz.frequency.setTargetAtTime(52 + hero.v * 4.2, now, 0.15);
   if (snd.next < now) snd.next = now + 0.1;
   while (snd.next < now + 0.5) {
     const w = snd.next, i = snd.bar % 16, slow = night ? 0.46 : 0.38;
@@ -1551,7 +1609,101 @@ for (const n of ['pointerup', 'touchend', 'keydown']) addEventListener(n, e => {
 firstSound();
 document.addEventListener('visibilitychange', () => { if (snd.ctx) document.hidden ? snd.ctx.suspend() : snd.on && snd.ctx.resume(); });
 const mark = new T.Mesh(new T.RingGeometry(0.35, 0.5, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffc21a', transparent: true })); mark.visible = false; scene.add(mark);
-function goTo(p) { if (ground(p.x, p.z) === null) return; if (!walk) setWalk(true); target = { x: p.x, z: p.z }; stuck = 0; }
+// Finding the way: a map of one-metre cells, searched with A*, then straightened into a few corners
+const GW = 190, GH = 215, GX = -132, GZ = -106, cells = new Int8Array(GW * GH), probe = { x: 0, z: 0 };
+const fits = (x, z, r) => { if (ground(x, z) === null) return false; probe.x = x; probe.z = z; return !clear(probe, r, true); };
+const openCell = i => { if (!cells[i]) cells[i] = fits(GX + i % GW, GZ + Math.floor(i / GW), 0.62) ? 1 : -1; return cells[i] > 0; };
+{
+  // check the cells in small batches while the browser is idle, so the first long trip starts at once
+  let i = 0; const later = window.requestIdleCallback || (f => setTimeout(f, 30));
+  const batch = () => { for (const end = Math.min(i + 260, cells.length); i < end; i++) openCell(i); if (i < cells.length) later(batch); };
+  later(batch);
+}
+function nearestCell(x, z, reach) {
+  const cx = Math.round(x - GX), cz = Math.round(z - GZ); let best = -1, bd = 1e9;
+  for (let dz = -reach; dz <= reach; dz++) for (let dx = -reach; dx <= reach; dx++) {
+    const a = cx + dx, b = cz + dz, d = dx * dx + dz * dz; if (d >= bd || a < 1 || b < 1 || a > GW - 2 || b > GH - 2) continue;
+    if (openCell(b * GW + a)) { best = b * GW + a; bd = d; }
+  }
+  return best;
+}
+const straight = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(l / 0.45); for (let i = 1; i < n; i++) if (!fits(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n, 0.5)) return false; return true; };
+function findPath(from, to) {
+  const s = nearestCell(from.x, from.z, 5), e = nearestCell(to.x, to.z, 22); if (s < 0 || e < 0) return null;
+  const end = fits(to.x, to.z, 0.5) ? { x: to.x, z: to.z } : { x: GX + e % GW, z: GZ + Math.floor(e / GW) };
+  if (straight(from, end)) return [end];
+  const cost = new Float32Array(GW * GH).fill(1e9), prev = new Int32Array(GW * GH).fill(-1), heap = [], ex = e % GW, ez = Math.floor(e / GW);
+  const guess = i => { const dx = Math.abs(i % GW - ex), dz = Math.abs(Math.floor(i / GW) - ez); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
+  const push = (i, f) => { let k = heap.push([f, i]) - 1; while (k) { const q = (k - 1) >> 1; if (heap[q][0] <= heap[k][0]) break; [heap[q], heap[k]] = [heap[k], heap[q]]; k = q; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[k][0] <= heap[c][0]) break; [heap[k], heap[c]] = [heap[c], heap[k]]; k = c; } } return top; };
+  cost[s] = 0; push(s, guess(s));
+  while (heap.length) {
+    const [f, i] = pop(); if (i === e) break; if (f > cost[i] + guess(i) + 0.001) continue;
+    const x = i % GW, z = Math.floor(i / GW); if (x < 1 || z < 1 || x > GW - 2 || z > GH - 2) continue;
+    for (let dz = -1; dz < 2; dz++) for (let dx = -1; dx < 2; dx++) {
+      if (!dx && !dz) continue; const j = i + dz * GW + dx; if (!openCell(j) || dx && dz && !(openCell(i + dx) && openCell(i + dz * GW))) continue;
+      const c = cost[i] + (dx && dz ? 1.414 : 1); if (c < cost[j]) { cost[j] = c; prev[j] = i; push(j, c + guess(j)); }
+    }
+  }
+  if (cost[e] > 1e8) return null;
+  const pts = [end]; for (let i = e; i !== s; i = prev[i]) pts.push({ x: GX + i % GW, z: GZ + Math.floor(i / GW) }); pts.push({ x: from.x, z: from.z }); pts.reverse();
+  const out = []; for (let i = 0; i < pts.length - 1;) { let j = Math.min(pts.length - 1, i + 60); while (j > i + 1 && !straight(pts[i], pts[j])) j--; out.push(pts[j]); i = j; }
+  return out;
+}
+const trip = () => { let l = 0, a = hero.p; for (const q of path) { l += Math.hypot(q.x - a.x, q.z - a.z); a = q; } return l; };
+let path = [], retries = 0;
+// In the bird's-eye version the figure is larger and rides around by himself while nobody gives him a place to go
+let BIG = 1; let touring = false, lastTouch = -9, tourAt = 1;
+function viewMap(v) {
+  GOD = v; touring = false; tourAt = clk + 2; document.documentElement.dataset.view = v ? 'map' : 'walk';
+  BIG = v ? 1.9 : 1; me.scale.setScalar(1.15 * BIG); scooter.scale.setScalar(1.15 * BIG);
+}
+function showKeys() {
+  $('keys').textContent = tr(!GOD ? 'Move: W A S D or click anywhere to go there. Scooter: R. Jump: Space. Turn: drag.' : touch ? 'Drag to move, pinch to zoom, twist to turn.' : 'Drag to move, scroll to zoom, right-drag to turn. Click a building.');
+}
+function tour() {
+  if (!GOD || target || current || clk < tourAt || clk - lastTouch < 5) return;
+  const p = PLACES[Math.floor(Math.random() * PLACES.length)]; tourAt = clk + 2.5; touring = true;
+  goTo({ x: p.at[0] + p.dir.x * 6.6, z: p.at[1] + p.dir.z * 6.6 });
+}
+function goTo(p) {
+  if (rail.ride) return; if (!walk && !GOD) setWalk(true);
+  const way_ = findPath(hero.p, p); if (!way_) return;
+  path = way_; target = path.at(-1); stuck = 0; retries = 0;
+  // too far to walk: take the scooter
+  if (!hero.ride && trip() > 24) setRide(true, true);
+}
+function setRide(v, byItself = false) {
+  if (v === hero.ride) { if (v && !byItself) hero.byItself = false; return; }
+  hero.ride = v; hero.byItself = v && byItself; scooter.visible = v; hero.lean = 0;
+  if (v && !GOD) sfx('horn'); showRide();
+}
+function showRide() { $('ride').textContent = tr(hero.ride ? 'Get off' : 'Ride'); }
+$('ride').onclick = () => { if (!rail.ride) setRide(!hero.ride); $('ride').blur(); };
+
+// Scooter, made for the figure to sit on
+const scooter = (() => {
+  const k = new Kit(), C = '#19a7a0', D = '#22363b';
+  for (const z of [-0.95, 0.95]) k.add(new T.TorusGeometry(0.34, 0.12, 10, 22), D, 0, 0.44, z, 0, Math.PI / 2).add(new T.CylinderGeometry(0.2, 0.2, 0.14, 16), '#d8dfe0', 0, 0.44, z, 0, 0, Math.PI / 2);
+  k.box(C, 0.56, 0.16, 1.1, 0, 0.42, 0.22, 0.06).box(C, 0.6, 0.62, 1.15, 0, 0.55, -0.68, 0.22).box(D, 0.56, 0.18, 1.05, 0, 1.1, -0.6, 0.08);
+  k.add(new RoundedBoxGeometry(0.72, 1, 0.16, 2, 0.07), C, 0, 0.98, 0.78, -0.22).box(C, 0.3, 0.12, 0.7, 0, 0.78, 1, 0.05).box('#fffdf6', 0.5, 0.34, 0.3, 0, 1.36, 0.72, 0.1).ball('#ffe7a8', 0.13, 0, 1.52, 0.88);
+  k.add(new T.CylinderGeometry(0.045, 0.045, 1.05, 8), D, 0, 1.66, 0.62, 0, 0, Math.PI / 2); for (const e of [-1, 1]) k.add(new T.CylinderGeometry(0.03, 0.03, 0.34, 6), D, e * 0.4, 1.82, 0.66).add(new T.SphereGeometry(0.12, 10, 8), '#d8dfe0', e * 0.44, 2, 0.66, 0, 0, 0, 1, 1, 0.4);
+  k.box('#e4543c', 0.4, 0.14, 0.08, 0, 0.9, -1.27, 0.03).box('#fff', 0.36, 0.22, 0.04, 0, 0.6, -1.27, 0.01).box('#8d5a33', 0.62, 0.42, 0.5, 0, 1.24, -1.28, 0.06);
+  const g = k.build(); g.visible = false; scene.add(g); return g;
+})();
+// dots on the ground that show the way
+const dots = new T.InstancedMesh(new T.CircleGeometry(0.22, 14).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffc21a' }), 110); dots.count = 0; dots.frustumCulled = false; scene.add(dots);
+const dotM = new T.Matrix4(); let dotAt = 0;
+function showWay() {
+  if (!target || current && !GOD || vr || touring) { dots.count = 0; return; }
+  if (clk - dotAt < 0.12) return; dotAt = clk;
+  let n = 0, a = hero.p, left = 2.4;
+  for (const q of path) {
+    const l = Math.hypot(q.x - a.x, q.z - a.z); while (left < l && n < 110) { const x = a.x + (q.x - a.x) * left / l, z = a.z + (q.z - a.z) * left / l; dotM.makeTranslation(x, (ground(x, z) ?? 0) + 0.14, z); dots.setMatrixAt(n++, dotM); left += 2.2; }
+    left -= l; a = q;
+  }
+  dots.count = n; dots.instanceMatrix.needsUpdate = true;
+}
 const rail = { u: 0, dir: 1, wait: 3, ride: false };
 function moveTrain(dt) {
   const T0 = 0.09, T1 = 0.91; // stopping points, so the whole train stays on the track
@@ -1570,7 +1722,7 @@ function moveTrain(dt) {
     c.position.copy(RAIL.getPointAt(u)); c.position.y = 2.95; c.rotation.y = Math.atan2(d.x, d.z);
   });
 }
-function board_(k) { rail.dir = k ? -1 : 1; rail.u = k ? 0.905 : 0.095; rail.wait = 0.4; rail.ride = true; target = null; me.visible = false; }
+function board_(k) { rail.dir = k ? -1 : 1; rail.u = k ? 0.905 : 0.095; rail.wait = 0.4; rail.ride = true; target = null; path = []; if (hero.ride) setRide(false); me.visible = false; }
 const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
 function moveHero(dt) {
@@ -1581,31 +1733,45 @@ function moveHero(dt) {
   let ix = stick.x, iy = stick.y;
   for (const c of keys) { ix += MOVE[c][0]; iy += MOVE[c][1]; }
   let mx = 0, mz = 0, amt = Math.min(1, Math.hypot(ix, iy));
-  if (current || vr) amt = 0;
+  if (current && !GOD || vr) amt = 0;
   if (amt > 0.12) {
     const sn = Math.sin(orbit.yaw), cs = Math.cos(orbit.yaw), l = Math.hypot(ix, iy);
     mx = (-sn * iy + cs * ix) / l; mz = (-cs * iy - sn * ix) / l;
-  } else if (target && !current) {
-    mx = target.x - hero.p.x; mz = target.z - hero.p.z; const d = Math.hypot(mx, mz);
-    if (d < 0.25 || stuck > 0.5) { target = null; mx = mz = amt = 0; } else { mx /= d; mz /= d; amt = Math.min(1, d); }
+  } else if (target && (!current || GOD)) {
+    mx = path[0].x - hero.p.x; mz = path[0].z - hero.p.z; const d = Math.hypot(mx, mz);
+    const last = path.length < 2;
+    if (stuck > 0.7) { const t0 = target; stuck = 0; path = ++retries < 4 && findPath(hero.p, t0) || []; if (!path.length) target = null; mx = mz = amt = 0; }
+    else if (d < (last ? 0.3 : 0.5 + hero.v * 0.03)) { path.shift(); if (last) { target = null; tourAt = clk + 2.5; if (hero.byItself) setRide(false); } mx = mz = amt = 0; amt = last ? 0 : 0.7; if (!last) { mx = path[0].x - hero.p.x; mz = path[0].z - hero.p.z; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l; } }
+    else { mx /= d; mz /= d; amt = last ? Math.min(1, d / (hero.ride ? 5 : 1) + 0.15) : Math.min(1, 0.45 + d / 12 + (hero.ride ? 0 : 1)); }
   } else amt = 0;
-  hero.v += ((amt > 0 ? 8.4 * amt : 0) - hero.v) * Math.min(1, dt * 10);
+  hero.v += ((amt > 0 ? (hero.ride ? 21 : 8.4) * amt : 0) - hero.v) * Math.min(1, dt * (hero.ride ? 3.2 : 10));
+  const yaw0 = hero.yaw;
   if (amt > 0) {
     hero.yaw = turnTo(hero.yaw, Math.atan2(mx, mz), Math.min(1, dt * 12));
-    const went = step(hero.p, mx * hero.v * dt, mz * hero.v * dt, 0.42);
+    // short steps, so the fast scooter can't skip through a wall
+    const n = Math.ceil(hero.v * dt / 0.3) || 1; let went = 0; for (let i = 0; i < n; i++) went += step(hero.p, mx * hero.v * dt / n, mz * hero.v * dt / n, 0.42);
     stuck = target && went < hero.v * dt * 0.25 ? stuck + dt : 0;
     // the camera drifts round behind you unless you are dragging it
-    if (!ptrs.size) orbit.yaw += Math.sin(hero.yaw + Math.PI - orbit.yaw) * dt * 0.75 * amt;
+    if (!ptrs.size && !GOD) orbit.yaw += Math.sin(hero.yaw + Math.PI - orbit.yaw) * dt * (hero.ride ? 1.5 : 0.75) * amt;
   } else clear(hero.p, 0.42);
   const gy = ground(hero.p.x, hero.p.z) ?? 0;
   hero.vy -= 20 * dt; hero.p.y += hero.vy * dt;
   if (hero.p.y <= gy || (!hero.air && hero.p.y - gy < 0.5)) { hero.p.y = hero.air ? gy : hero.p.y + (gy - hero.p.y) * Math.min(1, dt * 18); hero.vy = 0; hero.air = false; }
+  hero.lean += (T.MathUtils.clamp(Math.atan2(Math.sin(yaw0 - hero.yaw), Math.cos(yaw0 - hero.yaw)) / (dt || 1) * 0.12, -0.4, 0.4) * Math.min(1, hero.v / 10) - hero.lean) * Math.min(1, dt * 8);
   const foot = Math.floor(hero.phase / Math.PI); hero.phase += hero.v * dt * 1.9;
-  if (!vr && !hero.air && hero.v > 1 && Math.floor(hero.phase / Math.PI) !== foot) sfx('step', gy > 0.05);
+  if (!vr && !GOD && !hero.air && !hero.ride && hero.v > 1 && Math.floor(hero.phase / Math.PI) !== foot) sfx('step', gy > 0.05);
   me.position.copy(hero.p); me.rotation.y = hero.yaw;
   pose(me, hero.phase, hero.air ? 0.9 : Math.min(1, hero.v / 5));
   if (hero.air) me.arms[0].rotation.x = me.arms[1].rotation.x = -2.6;
-  mark.visible = !!target && !current && !vr; if (target) mark.position.set(target.x, (ground(target.x, target.z) ?? 0) + 0.09, target.z);
+  me.rotation.z = 0;
+  if (hero.ride) {
+    // sit down, hold the handlebar, lean into the corner
+    me.legs[0].rotation.x = me.legs[1].rotation.x = -1.15; me.arms[0].rotation.x = me.arms[1].rotation.x = -1.2;
+    me.position.y += 0.52 * BIG; me.position.x -= Math.sin(hero.yaw) * 0.45 * BIG; me.position.z -= Math.cos(hero.yaw) * 0.45 * BIG; me.rotation.z = hero.lean;
+    scooter.position.copy(hero.p); scooter.position.y += Math.sin(clk * 38) * 0.008; scooter.rotation.set(0, hero.yaw, hero.lean);
+  }
+  scooter.visible = hero.ride && !vr && !rail.ride; showWay();
+  mark.visible = !!target && !current && !vr && !touring; if (target) mark.position.set(target.x, (ground(target.x, target.z) ?? 0) + 0.09, target.z);
 }
 function moveBall(dt) {
   const dx = bp.x - hero.p.x, dz = bp.z - hero.p.z, d = Math.hypot(dx, dz);
@@ -1619,7 +1785,7 @@ function moveBall(dt) {
   const c = Math.cos(GOAL.yaw), s = Math.sin(GOAL.yaw), gx = bp.x - GOAL.x, gz = bp.z - GOAL.z, lx = gx * c - gz * s, lz = gx * s + gz * c;
   if (clk - goalAt > 3 && Math.abs(lx) < 1.9 && lz < -0.1 && lz > -1.4 && bp.y < 2.2) { goalAt = clk; goals++; sfx('goal'); bv.multiplyScalar(0.1); setTimeout(dropBall, 1800); }
 }
-let ta = -2.1; const truckSolid = { x: 0, z: 0, r: 1.25 }, truckBack = { x: 0, z: 0, r: 1.25 }; solids.push(truckSolid, truckBack);
+let ta = -2.1; const truckSolid = { x: 0, z: 0, r: 1.25, moving: true }, truckBack = { x: 0, z: 0, r: 1.25, moving: true }; solids.push(truckSolid, truckBack);
 function moveTruck(dt) {
   const p = vr ? head.pos : hero.p, px = p.x - CITY.x, pz = p.z - CITY.z, off = Math.abs(Math.hypot(px, pz) - ROAD), gap = Math.atan2(Math.sin(Math.atan2(pz, px) - ta), Math.cos(Math.atan2(pz, px) - ta));
   const wait = off < 2 && gap > 0 && gap < 0.46;
@@ -1653,7 +1819,7 @@ function talk(dt) {
     f.g.children[0].position.y = cheer ? Math.abs(Math.sin(t * 8)) * 0.3 : Math.sin(t * 2 + f.yaw) * 0.015;
   }
   for (const b of bubbles) {
-    const s = walk && !current ? b.text() : '';
+    const s = (walk || GOD && orbit.zoom < 0.55) && !current ? b.text() : '';
     if (s) { tmp.copy(b.at()); tmp.y += b.up; tmp.project(cam); }
     b.el.hidden = !s || tmp.z > 1 || Math.abs(tmp.x) > 1; if (b.el.hidden) continue;
     if (b.el.textContent !== s) b.el.textContent = s;
@@ -1670,30 +1836,28 @@ function talk(dt) {
 function screenCam(dt) {
   const narrow = W <= 700;
   if (current) {
-    const s = current, yaw = s.group.rotation.y + orbit.dy, p = 0.24 + orbit.dp, tan = Math.tan(cam.fov * Math.PI / 360);
-    const d = Math.max(s.view, s.w * 0.55 / (tan * cam.aspect * (narrow ? 0.95 : 0.56)), s.h * 0.5 / (tan * (narrow ? 0.36 : 0.72))) * orbit.zoom + 3;
+    const s = current, yaw = (GOD ? s.group.rotation.y * 0.55 : s.group.rotation.y) + orbit.dy, p = (GOD ? 0.62 : 0.24) + orbit.dp, tan = Math.tan(cam.fov * Math.PI / 360);
+    const d = Math.max(s.view, s.w * 0.55 / (tan * cam.aspect * (narrow ? 0.95 : 0.56)), s.h * 0.5 / (tan * (narrow ? 0.36 : 0.72))) * (GOD ? 1.45 : orbit.zoom) + 3;
     goal.look.set(s.at[0], s.h * 0.44, s.at[1]); aimSun(s.at[0], s.at[1], 34); scene.fog.near = 80; scene.fog.far = 340;
     goal.pos.set(Math.sin(yaw) * Math.cos(p), Math.sin(p), Math.cos(yaw) * Math.cos(p)).multiplyScalar(d).add(goal.look);
     goal.ox = narrow ? 0 : 0.21; goal.oy = narrow ? 0.26 : 0;
   } else if (walk) {
     goal.look.copy(hero.p); goal.look.y += 1.9 - hero.p.y * 0.6;
     tmp.set(Math.sin(orbit.yaw) * Math.cos(orbit.pitch), Math.sin(orbit.pitch), Math.cos(orbit.yaw) * Math.cos(orbit.pitch));
-    let d = (narrow ? 17 : 14) * orbit.zoom;
-    // move in front of any building that would block the view
-    ray.set(goal.look, tmp); const h = ray.intersectObjects(hits)[0]; if (h && h.distance < d) d = Math.max(4.5, h.distance - 0.4);
-    // with a wall close behind, look down from above instead
-    goal.pos.copy(goal.look).addScaledVector(tmp, d); goal.pos.y += Math.max(0, 12 * orbit.zoom - d) * 0.7; goal.ox = 0; goal.oy = narrow ? 0.06 : -0.06;
+    const d = (narrow ? 24 : 21) * (1 + hero.v / 70) * orbit.zoom;
+    goal.pos.copy(goal.look).addScaledVector(tmp, d); goal.pos.y = Math.max(goal.pos.y, 1.2); goal.ox = 0; goal.oy = narrow ? 0.06 : -0.04;
     scene.fog.near = 70; scene.fog.far = 330; aimSun(hero.p.x, hero.p.z, 34);
   } else {
-    if (!still && !ptrs.size) orbit.yaw += Math.sin(performance.now() / 5200) * 0.00035;
-    const d = (narrow ? 350 : Math.max(H < 480 ? 250 : 236, 345 / cam.aspect)) * orbit.zoom;
-    goal.look.set(narrow ? -30 : -36, 0, -8);
-    aimSun(-36, -8, 112);
+    if (!still && !ptrs.size && !GOD) orbit.yaw += Math.sin(performance.now() / 5200) * 0.00035;
+    const d = reach(narrow) * orbit.zoom;
+    goal.look.set(pan.x, 0, pan.z);
+    if (GOD) { document.body.classList.toggle('close', orbit.zoom < 0.72); $('map').hidden = orbit.zoom > 0.9 && Math.hypot(pan.x + 36, pan.z + 8) < 12; }
+    aimSun(pan.x, pan.z, GOD ? Math.round(T.MathUtils.clamp(d * 0.5, 36, 112) / 6) * 6 : 112);
     scene.fog.near = d + 5; scene.fog.far = d + 190;
     goal.pos.set(Math.sin(orbit.yaw) * Math.cos(orbit.pitch), Math.sin(orbit.pitch), Math.cos(orbit.yaw) * Math.cos(orbit.pitch)).multiplyScalar(d).add(goal.look);
-    goal.ox = narrow ? 0 : -0.08; goal.oy = narrow ? 0.045 : 0;
+    const far = GOD ? T.MathUtils.smoothstep(orbit.zoom, 0.5, 0.95) : 1; goal.ox = narrow ? 0 : -0.08 * far; goal.oy = (narrow ? 0.045 : 0) * far;
   }
-  const k = still ? 1 : 1 - Math.exp(-dt * (ptrs.size ? 14 : walk && !current ? 6 : 3.4));
+  const k = still ? 1 : 1 - Math.exp(-dt * (ptrs.size ? 14 : (walk || GOD) && !current ? 6 : 3.4));
   view.pos.lerp(goal.pos, k); view.look.lerp(goal.look, k);
   view.ox += (goal.ox - view.ox) * k; view.oy += (goal.oy - view.oy) * k;
   cam.position.copy(view.pos); cam.lookAt(view.look);
@@ -1702,13 +1866,13 @@ function screenCam(dt) {
   const clearAhead = Math.max(cam.position.y - 45, Math.hypot(cam.position.x + 40, cam.position.z) - 190);
   cam.near = T.MathUtils.clamp(clearAhead * 0.8, 0.8, 90);
   cam.setViewOffset(W, H, view.ox * W, view.oy * H, W, H);
-  cam.updateMatrixWorld();
+  cam.updateMatrixWorld(); tmp.copy(hero.p); tmp.y += 1.3; tmp.applyMatrix4(cam.matrixWorldInverse); peek.value.set(tmp.x, tmp.y, tmp.z, walk && !current && !vr && !rail.ride ? 4.6 : 0);
   if (current) return;
   // lift labels that would cover each other
   const placed = [], small = W <= 700 || H < 480, gap = small ? 38 : 54;
   for (const s of STOPS) { s.q = tmp.set(s.at[0], s.h, s.at[1]).project(cam).toArray(); s.far = Math.hypot(hero.p.x - s.at[0], hero.p.z - s.at[1]); }
   for (const s of [...STOPS].sort((a, b) => a.q[1] - b.q[1])) {
-    s.el.hidden = !walk && s.life && (Math.abs(s.q[0]) > 0.96 || s.q[1] < -0.96 || small && W > 700) || walk && (s.q[2] > 1 || Math.abs(s.q[0]) > 1 || s === near || s.far > 46); if (s.el.hidden) continue;
+    s.el.hidden = GOD && (Math.abs(s.q[0]) > 1.02 || Math.abs(s.q[1]) > 1.02) || !walk && s.life && (Math.abs(s.q[0]) > 0.96 || s.q[1] < -0.96 || small && W > 700) || walk && (s.q[2] > 1 || Math.abs(s.q[0]) > 1 || s === near || s.far > 46); if (s.el.hidden) continue;
     const w = s.wide ||= s.el.offsetWidth, beside = s.side && !walk, px = (s.q[0] + 1) / 2 * W, base = (1 - s.q[1]) / 2 * H - (beside ? 8 : gap + 14);
     const x = T.MathUtils.clamp(beside ? (s.side > 0 ? px + (small ? 12 : 26) : px - w - (small ? 12 : 26)) : px - w / 2, 8, W - w - 8); s.el.classList.toggle('beside', !!beside);
     let y = base;
@@ -1839,6 +2003,7 @@ async function enterVR() {
   try { full = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); } catch {}
   full?.catch(() => {}); try { await motion; } catch {}
   if (current) close();
+  target = null; path = []; if (hero.ride) setRide(false); viewMap(false); document.body.classList.remove('close');
   vr = true; head.live = false; head.base = null; head.yaw = head.pitch = 0; fade = 1; jump = null; dwell = 0; aim = null;
   addEventListener('deviceorientation', onTilt);
   document.body.classList.add('vr'); $('vr').hidden = false; vrObjs.visible = true; me.visible = false;
@@ -1853,7 +2018,7 @@ function leaveVR() {
   document.body.classList.remove('vr'); $('vr').hidden = true; vrObjs.visible = false; me.visible = true;
   try { screen.orientation?.unlock?.(); } catch {}
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  lock?.release(); lock = null; size();
+  lock?.release(); lock = null; size(); setWalk(walk);
 }
 $('enter').onclick = enterVR; $('exit').onclick = $('exit2').onclick = leaveVR;
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && vr) leaveVR(); });
@@ -1868,7 +2033,7 @@ function setLang() {
   $('night').textContent = tr(night ? 'Day' : 'Night');
   $('list').replaceChildren(el('span', zh ? '全部 ' + COUNT + ' 個作品' : `All ${COUNT} projects`, 'long'), el('span', zh ? '作品' : 'Projects', 'short'));
   for (const s of STOPS) { const q = document.createElement('span'); q.textContent = (s.note ? tr(s.note) + (zh ? '・' : ', ') : '') + tr(s.area) + (s.works[1] ? (zh ? '・' : ', ') + count(s.works.length) : ''); s.el.replaceChildren(tr(s.pin), q); s.wide = 0; }
-  drawSigns(); showSound();
+  drawSigns(); showSound(); showRide(); showKeys();
   if (listing) listAll(); else if (current) open(current.of || at_ >= 0 ? company(current) : current, at_);
 }
 $('lang').onclick = () => { zh = !zh; try { localStorage.setItem('lang', zh ? 'zh' : 'en'); } catch {} if (location.hash === '#zh' || location.hash === '#en') location.hash = zh ? 'zh' : 'en'; setLang(); $('lang').focus({ preventScroll: true }); };
@@ -1954,7 +2119,7 @@ document.fonts?.addEventListener?.('loadingdone', () => { for (const s of STOPS)
 let last = performance.now(), t = 0, clk = 0, frame = 0;
 function animate(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clk += dt; if (!still) t += dt;
-  moveTrain(dt); moveHero(dt); moveTruck(dt); moveBall(dt); moveMoles(dt);
+  tour(); moveTrain(dt); moveHero(dt); moveTruck(dt); moveBall(dt); moveMoles(dt);
   lanterns.forEach((m, i) => { const q = (t * 0.035 + i / 6) % 1; m.position.set(37 + Math.sin(i * 2.4 + t * 0.2) * 4, 1 + q * 26, -58 + Math.cos(i * 1.9) * 5); m.scale.setScalar(Math.min(1, q * 8, (1 - q) * 6)); });
   molecule.rotation.set(0.25, t * 0.6, 0); gem.rotation.y = t * 0.8; gem.position.y = 6.9 + Math.sin(t * 1.5) * 0.18;
   const lift = T.MathUtils.smoothstep(Math.sin(t * 0.35), -0.75, 0.75); tram.position.set(PEN.x - 8.6, 0.3 + lift * 3.9, PEN.z + 3.45 - lift * 2.9);
@@ -1969,6 +2134,7 @@ function animate(now) {
   if (vr) drawVR(dt); else { screenCam(dt); talk(dt); renderer.render(scene, cam); }
 }
 
+viewMap(true); $('keys').hidden = false;
 renderer.setAnimationLoop(animate);
 </script>
 </body>
