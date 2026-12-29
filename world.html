@@ -157,6 +157,14 @@ const touch = matchMedia('(pointer:coarse)').matches;
 
 // Chinese for every English text on the page. The English text is the key, so change both together.
 const ZH = {
+  "Buy my coffee": "買咖啡豆",
+  "Since 2025": "2025 年至今",
+  "Founder and roaster": "創辦人、烘豆師",
+  "My small coffee roasting brand. I choose the green beans, roast them, and pack every order myself.": "我的自家烘焙咖啡品牌。從挑生豆、烘豆到包裝出貨，都是自己來。",
+  "Roasted only after you order": "接單後才烘，新鮮出貨",
+  "Small batches, sorted by hand and checked by cupping": "小批次烘焙，手工挑豆、杯測把關",
+  "My own business": "我的副業",
+  "Fresh out of the roaster. Smell that?": "剛烘好的，聞到了嗎？",
   "Study": "就讀",
   "Lab": "實驗室",
   "Role": "職位",
@@ -536,6 +544,12 @@ const STOPS = [
     list: ['Any number of barcodes in one widget', 'Add them by camera or from a screenshot', 'No account and no server'],
     facts: { 'My part': 'Concept, product design and testing', Year: '2026', 'Built with': 'Kotlin, Jetpack Compose, ML Kit' },
     link: ['Get it on GitHub', 'https://github.com/porhuat/BarcodeSwitch/releases/latest'] }] },
+  { id: 'roastery', life: true, side: 1, pin: 'Huat 宅 Roastery', area: 'Since 2025', org: 'Huat 宅 Roastery', when: 'Since 2025', role: 'Founder and roaster', w: 10.4, h: 10.5, view: 16, works: [{
+    title: 'Huat 宅 Roastery',
+    text: 'My small coffee roasting brand. I choose the green beans, roast them, and pack every order myself.',
+    list: ['Roasted only after you order', 'Small batches, sorted by hand and checked by cupping'],
+    facts: { Role: 'Founder and roaster', Years: 'Since 2025', Where: 'Taipei, Taiwan' },
+    link: ['Buy my coffee', 'https://myship.7-11.com.tw/general/detail/GM2509265683955'] }] },
   { id: 'home', pin: 'About me', area: 'Penang', org: 'Penang, Malaysia', when: '', role: '', w: 11, h: 8.5, view: 17, works: [{
     title: 'From Penang to Taiwan',
     text: "I'm Por Huat. I grew up in Penang, Malaysia, and I now live in Taiwan, where I build VR and MR training, simulations and games.",
@@ -597,7 +611,7 @@ const CITY = { x: 7, z: -57 }, SPAN = {}, PEN = {};
   while (coast(x, z) < -2) { x += ux * 0.25; z += uz * 0.25; }
   Object.assign(SPAN, { ax: x, az: z, bx: x + ux * 24, bz: z + uz * 24, ux, uz });
   PEN.x = SPAN.bx + ux * 21.4; PEN.z = SPAN.bz + uz * 21.4;
-  const fixed = { home: [PEN.x + 1.6, PEN.z - 8.3, 0], sumsun: [PEN.x + 10.5, PEN.z + 13, -0.12], hengee: [PEN.x - 13.5, PEN.z + 9, 0.2], hospital: [-32, -59, 0.25], race: [-37, -40, 0.35], lunghwa: [-24, -78, 0.15], hcu: [-43.2, -27.2, 0.3], userjoy: [3, -19.5, -0.9] };
+  const fixed = { home: [PEN.x + 1.6, PEN.z - 8.3, 0], sumsun: [PEN.x + 10.5, PEN.z + 13, -0.12], hengee: [PEN.x - 13.5, PEN.z + 9, 0.2], hospital: [-32, -59, 0.25], race: [-37, -40, 0.35], lunghwa: [-24, -78, 0.15], hcu: [-43.2, -27.2, 0.3], userjoy: [3, -19.5, -0.9], roastery: [23.5, -34.5, -0.5] };
   for (const id in fixed) { const p = byId(id); p.at = fixed[id].slice(0, 2); p.turn = fixed[id][2]; }
   let a = -125;
   for (const id of ['jewel', 'street', 'arcade', 'school', 'hostel', 'chem', 'tower', 'cafe']) {
@@ -728,7 +742,7 @@ const way = (pts, w = 2.4) => pts.forEach(([x, z], i) => {
   if (i) { const [a, b] = pts[i - 1]; flat(new T.PlaneGeometry(w, Math.hypot(x - a, z - b)), PATH, layer += 0.0006, (x + a) / 2, (z + b) / 2, Math.atan2(x - a, z - b)); }
 });
 way([[CITY.x, CITY.z + 13], [3, -34], [-4, -29], [-14, -13], [-29, 5], [-38, 22], [SPAN.ax, SPAN.az]]);
-way([[3, -34], [-14, -36], [-24, -40], [-28, -48], [-31, -52]]); way([[-10.2, -19], [-3, -15.6]]); way([[-24, -40], [-34, -33], [-34.8, -24], [-39.6, -19.6]]); way([[-28, -48], [-24, -55], [-23.5, -69]], 2);
+way([[3, -34], [-14, -36], [-24, -40], [-28, -48], [-31, -52]]); way([[-10.2, -19], [-3, -15.6]]); way([[3, -34], [12, -32.5], [20, -28.4]], 2); way([[-24, -40], [-34, -33], [-34.8, -24], [-39.6, -19.6]]); way([[-28, -48], [-24, -55], [-23.5, -69]], 2);
 way([[-38, 22], [-33, 38], [-28, 51]]);
 flat(new T.RingGeometry(ROAD - 2, ROAD + 2, 96), '#efe6d2', 0.07, CITY.x, CITY.z);
 flat(new T.RingGeometry(ROAD - 1.5, ROAD + 1.5, 96), TAR, 0.095, CITY.x, CITY.z);
@@ -774,7 +788,7 @@ function palm(k, x, z, s = 1, lean = 0.3, dir = 0) {
 }
 const free = (x, z, d) => coast(x, z) < -1.5 && !PLACES.some(s => Math.hypot(x - s.at[0], z - s.at[1]) < 8.6 + d);
 for (const s of PLACES) if (s.edge) { const c = Math.sin(s.edge), n = -Math.cos(s.edge); if (coast(CITY.x + c * 28, CITY.z + n * 28) < -1) tree(land, CITY.x + c * 28, CITY.z + n * 28, 1); }
-[[-2, -61, .9], [12, -49.5, .8], [15.4, -61, .85], [-1.5, -53, .7], [22, -34, 1], [25, -31, .8], [-24, -33, 1], [-26, -35, .75], [-13, -23, .8], [-45, -48, .9], [-15, -83, .9], [-54, -33, .85]].forEach(([x, z, s], i) => tree(land, x, z, s, i % 3 ? '#4fae5a' : '#3f9d63'));
+[[-2, -61, .9], [12, -49.5, .8], [15.4, -61, .85], [-1.5, -53, .7], [31, -29, .9], [14.5, -37.5, .8], [-24, -33, 1], [-26, -35, .75], [-13, -23, .8], [-45, -48, .9], [-15, -83, .9], [-54, -33, .85]].forEach(([x, z, s], i) => tree(land, x, z, s, i % 3 ? '#4fae5a' : '#3f9d63'));
 // central mountains, highest in the middle
 const PEAKS = [[23, -17, 5.5, 8], [15, -10, 6.5, 11], [20, -3, 5, 8.5], [8, -2, 6, 10.5], [12, 7, 6, 12], [1, 8, 6.8, 15], [6, 17, 5.6, 11], [-5, 18, 5.6, 11], [-2, 27, 5.4, 9], [-13, 27, 4.8, 8], [-12, 36, 4.4, 7]];
 for (const [x, z, w, h] of PEAKS) {
@@ -794,7 +808,7 @@ for (const [x, z, q, d] of [[-60, 18, 1.1, 3], [-56, 27, 1, 3.4], [-43, 42, 1.05
 for (let i = 0; i < 520; i++) {
   const x = -70 + (i * 61.8034 % 118), z = -100 + (i * 37.71 % 158);
   if (!free(x, z, 0.5) || Math.hypot(x - CITY.x, z - CITY.z) < 16 || PEAKS.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + 1) || Math.hypot(x - LAKE.x, z - LAKE.z) < 6) continue;
-  const road = [[3, -34, -4, -29], [-4, -29, -14, -13], [-14, -13, -29, 5], [-29, 5, -38, 22], [-38, 22, SPAN.ax, SPAN.az], [3, -34, -14, -36], [-14, -36, -24, -40], [-38, 22, -33, 38], [-33, 38, -28, 51], [CITY.x, CITY.z + 13, 3, -34], [-24, -40, -34, -33], [-34, -33, -34.8, -24], [-34.8, -24, -39.6, -19.6], [-24, -55, -23.5, -69]].some(([a, b, c, d]) => { const l = (c - a) ** 2 + (d - b) ** 2, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / l)); return Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) < 2.3; });
+  const road = [[3, -34, -4, -29], [-4, -29, -14, -13], [-14, -13, -29, 5], [-29, 5, -38, 22], [-38, 22, SPAN.ax, SPAN.az], [3, -34, -14, -36], [-14, -36, -24, -40], [-38, 22, -33, 38], [-33, 38, -28, 51], [CITY.x, CITY.z + 13, 3, -34], [-24, -40, -34, -33], [-34, -33, -34.8, -24], [-34.8, -24, -39.6, -19.6], [-24, -55, -23.5, -69], [3, -34, 12, -32.5], [12, -32.5, 20, -28.4]].some(([a, b, c, d]) => { const l = (c - a) ** 2 + (d - b) ** 2, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / l)); return Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) < 2.3; });
   if (road) continue;
   if (i % 9 === 0 && z > -30 && coast(x, z) < -4 && !(x > 6 && x < 22 && z < -22)) tree(land, x, z, 0.7 + i % 4 * 0.12, i % 2 ? '#4fae5a' : '#3f9d63');
   else land.ball(['#fff', '#ffc21a', '#f47c6a', '#c9a4ea'][i % 4], 0.2, x, 0.22, z).cyl('#4fae5a', 0.05, 0.05, 0.2, x, 0, z, 5);
@@ -998,6 +1012,26 @@ const BUILD = {
     // hoop
     k.cyl('#31535a', 0.1, 0.12, 3, -4, 0.3, 3.5, 8).box('#fff', 1.7, 1.1, 0.1, -4, 2.9, 3.62, 0.03).box('#e4543c', 0.6, 0.45, 0.04, -4, 3.05, 3.7, 0.01).add(new T.TorusGeometry(0.3, 0.04, 6, 18), '#e4543c', -4, 3.05, 4.02, Math.PI / 2).ball('#e9853c', 0.26, -3.1, 0.56, 3.6);
   },
+  // home roastery: wooden house, roasting machine at the front, coffee bean on the roof
+  roastery(k) {
+    const D = '#5b3524', M = '#22363b', G = '#d9a441';
+    k.box('#c9b08e', 10.4, 0.3, 7.6, 0, 0, 0.3).box('#a9683f', 7, 3.5, 4.4, -0.9, 0.2, -0.6, 0.15);
+    for (let i = 0; i < 5; i++) k.box('#8f5533', 7.06, 0.07, 4.46, -0.9, 0.75 + i * 0.62, -0.6, 0.02);
+    for (const e of [-1, 1]) k.add(new RoundedBoxGeometry(8, 0.3, 3.5, 2, 0.1), D, -0.9, 4.5, -0.6 + e * 1.32, e * 0.62);
+    for (const e of [-1, 1]) { const g = new T.Shape(); g.moveTo(-2.2, 0); g.lineTo(2.2, 0); g.lineTo(0, 1.6); k.add(new T.ShapeGeometry(g), '#a9683f', -0.9 + e * 3.49, 3.65, -0.6, 0, e * Math.PI / 2); }
+    k.win(1.4, 2.3, -0.9, 0.3, 1.62).win(1.5, 1.3, -3.1, 1.3, 1.62).win(1.5, 1.3, 1.3, 1.3, 1.62).box('#e4543c', 2.2, 0.2, 1, -0.9, 2.75, 2, 0.08);
+    // chimney, and a bean standing on the ridge
+    k.box('#b9583f', 0.9, 2.6, 0.9, 1.7, 4.3, -1.2, 0.08).box(D, 1.1, 0.25, 1.1, 1.7, 6.8, -1.2, 0.06);
+    k.add(new T.SphereGeometry(1, 24, 16), '#6b3d25', -1.8, 7.3, -0.6, 0, 0, 0.35, 1.2, 1.7, 0.95)
+      .add(new T.TubeGeometry(new T.CatmullRomCurve3([-1.5, -1.1, -0.55, 0, 0.55, 1.1, 1.5].map(y => { const x = Math.sin(y * 2) * 0.16; return new T.Vector3(x, y, 0.95 * Math.sqrt(Math.max(0, 1 - (x / 1.2) ** 2 - (y / 1.7) ** 2)) + 0.02); })), 24, 0.09, 7), '#2f1a10', -1.8, 7.3, -0.6, 0, 0, 0.35);
+    // drum roaster: drum, hopper, cooling tray full of beans
+    k.box(M, 1.7, 1, 1.5, 3.9, 0.3, 0.6, 0.1).add(new T.CylinderGeometry(0.95, 0.95, 1.8, 26), M, 3.9, 2, 0.6, Math.PI / 2).add(new T.CylinderGeometry(0.98, 0.98, 0.14, 26), G, 3.9, 2, 1.5, Math.PI / 2).add(new T.CylinderGeometry(0.34, 0.34, 0.1, 18), '#8b4a22', 3.9, 2.05, 1.6, Math.PI / 2);
+    k.cyl(G, 0.75, 0.22, 0.9, 3.9, 2.85, 0.4, 20).cyl('#5b3524', 0.66, 0.66, 0.05, 3.9, 3.72, 0.4, 20);
+    k.cyl(G, 1, 0.95, 0.35, 3.9, 0.95, 2.7, 26).cyl('#4a2918', 0.88, 0.88, 0.04, 3.9, 1.28, 2.7, 26).cyl(M, 0.16, 0.22, 0.7, 3.9, 0.28, 2.7, 10).box(G, 1.5, 0.07, 0.14, 3.9, 1.34, 2.7, 0.02);
+    // sacks of green beans and a shelf of coffee bags
+    for (const [x, z, h] of [[-4.6, 2.3, 1.1], [-3.7, 2.7, 0.95]]) k.add(new T.SphereGeometry(0.62, 14, 10), '#d8bd8a', x, 0.3 + h * 0.5, z, 0, 0, 0, 0.95, h * 0.95, 0.85).cyl('#a9b777', 0.36, 0.42, 0.12, x, 0.2 + h, z, 14);
+    k.box(WOOD, 1.9, 0.75, 0.6, 1.5, 0.3, 2.5, 0.05); for (let i = 0; i < 4; i++) k.box(['#fffdf6', '#e4543c', '#19a7a0', '#ffc21a'][i], 0.36, 0.55, 0.26, 0.83 + i * 0.45, 1.05, 2.5, 0.04);
+  },
   // game studio with a phone and playing cards on the roof
   userjoy(k) {
     k.box('#e4dccb', 10, 0.3, 7.2, 0, 0, 0.2).box('#5b6fd6', 8.8, 4.2, 4.6, 0, 0.2, -0.4, 0.3).box('#fffdf6', 9.1, 0.35, 4.9, 0, 4.3, -0.4, 0.12);
@@ -1155,6 +1189,7 @@ const FOLK = [
   { stop: 'cafe', at: [0.9, 3.7], say: 'My first latte heart looked like a potato.', look: { top: '#fffdf6', legs: '#31535a', hair: '#7b4a30', apron: '#7b4a30' } },
   { stop: 'school', at: [-2.6, 4.6], say: 'My toast grew mold. For science!', look: { top: '#ffc21a', legs: '#2b4a6b', hair: '#2a2320' } },
   { stop: 'chem', at: [-2.9, 4.6], say: 'Spin it around. Does the mirror image match?', look: { top: '#fffdf6', legs: '#31535a', hair: '#2a2320', apron: '#d9f3f5' } },
+  { stop: 'roastery', at: [-2.2, 4.8], say: 'Fresh out of the roaster. Smell that?', look: { top: '#fffdf6', legs: '#22363b', hair: '#2a2320', apron: '#5b3524' } },
   { stop: 'userjoy', at: [-2.4, 4.6], say: 'Pick a card. Any card!', look: { top: '#ffc21a', legs: '#22363b', hair: '#3a2a22' } },
   { stop: 'tower', at: [-2.6, 4.8], say: 'Is every headset up to date? One click!', look: { top: '#31535a', legs: '#22363b', hair: '#2a2320' } },
   { stop: 'arcade', at: [3.3, 5.2], say: 'Quick, step on the moles!', look: { top: '#3fd0e0', legs: '#3b2f6b', hair: '#ff5fa2' } },
@@ -1202,9 +1237,9 @@ const boat = (() => {
 scene.add(boat);
 
 // Where feet can go: [half width, back, front] of walls and of the raised floor around each building
-const WALLS = { hospital: [5.75, -2.6, 2.6], cafe: [3.95, -2.95, 2.15], street: [7.75, -2.8, 2.1], home: [5.25, -2.6, 2.3], school: [5.6, -2.8, 2], chem: [5, -2.7, 2.3], userjoy: [4.5, -2.8, 2], sumsun: [4.4, -2.9, 2.3], lunghwa: [5.1, -2.9, 2.1], hcu: [4.9, -2.9, 1.8], hengee: [4.9, -2.8, 2.1], tower: [4.1, -2.9, 2.1], arcade: [4.4, -2.9, 2.8], race: [1.3, -2.3, 2.6], jewel: [4.3, -3.1, 2.7], hostel: [3.9, -2.8, 1.8] };
-const FLOOR = { hospital: [6, -3.5, 3.9, 0.3], cafe: [4.8, -3.2, 4.8, 0.3], street: [8.2, -3.2, 3.8, 0.26], home: [5.5, -3.1, 3.3, 0.28], school: [6, -3.5, 3.9, 0.3], chem: [5.5, -3.4, 3.8, 0.3], userjoy: [5, -3.4, 3.8, 0.3], sumsun: [4.8, -3.4, 4, 0.3], lunghwa: [5.5, -3.5, 3.9, 0.3], hcu: [5.5, -3.5, 3.9, 0.3], hengee: [5.2, -3.4, 4, 0.3], tower: [5.5, -3.5, 3.9, 0.3], arcade: [4.8, -3.4, 4, 0.3], race: [5.5, -3.4, 3.8, 0.24], jewel: [6, -3.5, 3.9, 0.3], hostel: [4.8, -3.4, 3.8, 0.3] };
-for (const [id, x, z, q] of [['cafe', -3.5, 4, 0.9], ['cafe', 3.4, 4.1, 0.9], ['race', -4.7, 0.4, 0.4], ['race', 4.7, 0.4, 0.4], ['race', -3.25, 2.2, 0.7], ['jewel', -5, 2.8, 0.5], ['jewel', 5, 2.8, 0.5], ['jewel', -3.6, 2.8, 0.5], ['jewel', 3.3, 3.2, 0.9], ['hostel', 4, 2.6, 0.2], ['sumsun', -3.7, 3.1, 0.2], ['hcu', 4.9, 2.3, 0.45], ['lunghwa', -4.5, 2.7, 0.6], ['lunghwa', 4.5, 2.7, 0.6], ['sumsun', 3.4, 3, 0.8], ['hengee', -4, 3.5, 0.25], ['hostel', -3.6, 2.7, 0.6]]) { const w = new T.Vector3(x, 0, z).applyMatrix4(byId(id).group.matrixWorld); round(w.x, w.z, q); }
+const WALLS = { hospital: [5.75, -2.6, 2.6], cafe: [3.95, -2.95, 2.15], street: [7.75, -2.8, 2.1], home: [5.25, -2.6, 2.3], school: [5.6, -2.8, 2], chem: [5, -2.7, 2.3], userjoy: [4.5, -2.8, 2], roastery: [4.5, -2.9, 1.8], sumsun: [4.4, -2.9, 2.3], lunghwa: [5.1, -2.9, 2.1], hcu: [4.9, -2.9, 1.8], hengee: [4.9, -2.8, 2.1], tower: [4.1, -2.9, 2.1], arcade: [4.4, -2.9, 2.8], race: [1.3, -2.3, 2.6], jewel: [4.3, -3.1, 2.7], hostel: [3.9, -2.8, 1.8] };
+const FLOOR = { hospital: [6, -3.5, 3.9, 0.3], cafe: [4.8, -3.2, 4.8, 0.3], street: [8.2, -3.2, 3.8, 0.26], home: [5.5, -3.1, 3.3, 0.28], school: [6, -3.5, 3.9, 0.3], chem: [5.5, -3.4, 3.8, 0.3], userjoy: [5, -3.4, 3.8, 0.3], roastery: [5.2, -3.5, 4.1, 0.3], sumsun: [4.8, -3.4, 4, 0.3], lunghwa: [5.5, -3.5, 3.9, 0.3], hcu: [5.5, -3.5, 3.9, 0.3], hengee: [5.2, -3.4, 4, 0.3], tower: [5.5, -3.5, 3.9, 0.3], arcade: [4.8, -3.4, 4, 0.3], race: [5.5, -3.4, 3.8, 0.24], jewel: [6, -3.5, 3.9, 0.3], hostel: [4.8, -3.4, 3.8, 0.3] };
+for (const [id, x, z, q] of [['cafe', -3.5, 4, 0.9], ['cafe', 3.4, 4.1, 0.9], ['race', -4.7, 0.4, 0.4], ['race', 4.7, 0.4, 0.4], ['race', -3.25, 2.2, 0.7], ['jewel', -5, 2.8, 0.5], ['jewel', 5, 2.8, 0.5], ['jewel', -3.6, 2.8, 0.5], ['jewel', 3.3, 3.2, 0.9], ['hostel', 4, 2.6, 0.2], ['roastery', 3.9, 2.7, 1], ['roastery', -4.2, 2.5, 0.95], ['roastery', 1.5, 2.5, 0.75], ['sumsun', -3.7, 3.1, 0.2], ['hcu', 4.9, 2.3, 0.45], ['lunghwa', -4.5, 2.7, 0.6], ['lunghwa', 4.5, 2.7, 0.6], ['sumsun', 3.4, 3, 0.8], ['hengee', -4, 3.5, 0.25], ['hostel', -3.6, 2.7, 0.6]]) { const w = new T.Vector3(x, 0, z).applyMatrix4(byId(id).group.matrixWorld); round(w.x, w.z, q); }
 const toLocal = (s, x, z) => { const c = s.dir.z, n = s.dir.x, dx = x - s.at[0], dz = z - s.at[1]; return [dx * c - dz * n, dx * n + dz * c]; };
 const toWorld = (s, x, z) => [s.at[0] + x * s.dir.z + z * s.dir.x, s.at[1] - x * s.dir.x + z * s.dir.z];
 function isle(x, z, big, small, wob) {
@@ -1252,6 +1287,7 @@ const clouds = [[-60, 26, -60, 3.4], [45, 30, -80, 4.2], [-5, 34, -110, 5], [80,
 });
 const steamMat = new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.5, depthWrite: false });
 const steam = [0, 1, 2, 3, 4].map(() => { const m = new T.Mesh(new T.IcosahedronGeometry(0.4, 2), steamMat); byId('cafe').group.add(m); return m; });
+const smoke = [0, 1, 2, 3].map(() => { const m = new T.Mesh(new T.IcosahedronGeometry(0.42, 2), steamMat); byId('roastery').group.add(m); return m; });
 const starG = new T.BufferGeometry(), sp = [];
 for (let i = 0; i < 420; i++) { const a = i * 2.399, y = 0.12 + (i * 37 % 420) / 420 * 0.85, r = Math.sqrt(1 - y * y); sp.push(Math.cos(a) * r * 580, y * 580, Math.sin(a) * r * 580); }
 starG.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
@@ -1328,7 +1364,7 @@ function listAll() {
   listing = true;
   const c = $('card'); c.replaceChildren(); c.hidden = false; c.scrollTop = 0; document.body.classList.add('open');
   const h = el('h2', zh ? '全部 ' + COUNT + ' 個作品' : `All ${COUNT} projects`); h.tabIndex = -1; const n = el('div', '', 'all');
-  for (const co of STOPS) { if (co.id === 'home') { n.append(el('h3', 'Growing up in Penang')); } else if (co.id === 'lunghwa') n.append(el('h3', 'Studying in Taiwan')); else if (!co.life) n.append(el('h3', pair(co.pin, co.area))); co.works.forEach((q, j) => n.append(button(q.title, () => open(co, j), ''))); }
+  for (const co of STOPS) { if (co.id === 'home') { n.append(el('h3', 'Growing up in Penang')); } else if (co.id === 'roastery') n.append(el('h3', 'My own business')); else if (co.id === 'lunghwa') n.append(el('h3', 'Studying in Taiwan')); else if (!co.life) n.append(el('h3', pair(co.pin, co.area))); co.works.forEach((q, j) => n.append(button(q.title, () => open(co, j), ''))); }
   const a = el('a', 'Main page', 'btn'); a.href = 'https://porhuat.github.io/#work';
   c.append(h, n, row(button('Close', close, 'btn go'), a)); h.focus({ preventScroll: true });
 }
@@ -1604,7 +1640,7 @@ function moveMoles(dt) {
 }
 
 // Speech bubbles
-const bubbles = [...FOLK.map(f => ({ at: () => f.g.position, up: 3.3, text: () => clk - goalAt < 2.5 ? tr('Goal!') : hero.p.distanceTo(f.g.position) < 4.2 ? tr(f.say) : '' })),
+const bubbles = [...FOLK.map(f => ({ at: () => f.g.position, up: 3.3, text: () => clk - goalAt < 2.5 && hero.p.distanceTo(f.g.position) < 30 ? tr('Goal!') : hero.p.distanceTo(f.g.position) < 4.2 ? tr(f.say) : '' })),
   { at: () => bonked.w, up: 1.6, text: () => clk - bonkAt < 1.2 ? (zh ? '打中 ' : 'Bonk! ') + bonks : '' },
   { at: () => truck.position, up: 3.2, text: () => clk - beepAt < 0.8 ? tr('Beep beep!') : '' },
   { at: () => me.position, up: 3.4, text: () => clk - goalAt < 2.5 ? (goals > 1 ? goals + (zh ? ' 球！' : ' goals!') : tr('Goal!')) : '' }
@@ -1619,7 +1655,7 @@ function talk(dt) {
   for (const b of bubbles) {
     const s = walk && !current ? b.text() : '';
     if (s) { tmp.copy(b.at()); tmp.y += b.up; tmp.project(cam); }
-    b.el.hidden = !s || tmp.z > 1; if (b.el.hidden) continue;
+    b.el.hidden = !s || tmp.z > 1 || Math.abs(tmp.x) > 1; if (b.el.hidden) continue;
     if (b.el.textContent !== s) b.el.textContent = s;
     const w = b.el.offsetWidth, h = b.el.offsetHeight;
     b.el.style.transform = `translate(${T.MathUtils.clamp((tmp.x + 1) / 2 * W - 20, 8, W - w - 8)}px,${T.MathUtils.clamp((1 - tmp.y) / 2 * H - h, 72, H - h - 8)}px)`;
@@ -1925,6 +1961,7 @@ function animate(now) {
   boat.position.set(-78 + Math.sin(t * 0.15) * 2, -1.35 + Math.sin(t * 1.3) * 0.1, 10); boat.rotation.set(0, 1.1, Math.sin(t * 1.1) * 0.05);
   clouds.forEach((c, i) => { c.position.x += still ? 0 : dt * (0.25 + i * 0.04); if (c.position.x > 140) c.position.x = -140; });
   steam.forEach((m, i) => { const p = (t * 0.22 + i / 5) % 1; m.position.set(Math.sin(p * 7 + i) * 0.35, 7.3 + p * 3.2, -0.4); m.scale.setScalar(Math.sin(p * Math.PI) * 1.1 + 0.01); });
+  smoke.forEach((m, i) => { const p = (t * 0.17 + i / 4) % 1; m.position.set(1.7 + p * 1.3 + Math.sin(p * 6 + i) * 0.2, 7 + p * 3.4, -1.2); m.scale.setScalar((0.35 + p) * Math.min(1, (1 - p) * 3) + 0.01); });
   foams.forEach((f, i) => f.scale.setScalar(1 + Math.sin(t * 0.9 + i) * 0.012));
   // in VR the shadows refresh every third frame to keep head movement smooth
   if (!vr || ++frame % 3 === 0) renderer.shadowMap.needsUpdate = true;
