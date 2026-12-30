@@ -7,24 +7,44 @@ XR software engineer and Unity game developer, from Penang, based in Taiwan.
 
 ## The island
 
-A small 3D world you can walk around in the browser. Taiwan holds my projects, placed roughly where I worked or studied. Penang, where I grew up, is across the bridge.
+A small 3D world in the browser. Taiwan holds my projects, placed roughly where I worked or studied. Penang, where I grew up, is across the bridge.
 
-- Walk, jump, kick a ball, ride the train and talk to people
-- Visit a building to see the projects I made there
-- Phone VR with a cardboard-style viewer, no headset needed
-- English and Traditional Chinese
-- Day and night, with music and nature sounds generated in the browser
+It opens as a map seen from above. Press **Walk in** to explore on foot.
+
+- **Projects:** visit a building to see what I made there
+- **Timeline:** drag from 1994 to 2026, or press play. Buildings appear in the year they became part of my life, and I grow up along the way
+- **Getting around:** walk, jump, ride a scooter or take the train. Click anywhere and the character finds the way, bridge included
+- **City life:** a bus, a taxi, a garbage truck, traffic lights and people who wait for the green man
+- **My house:** a cat and a dog to pet, and a ball for the dog to fetch. I go to bed at 10 pm
+- **Festivals:** the island dresses up for New Year, Lunar New Year, Lantern Festival, Dragon Boat Festival, Mid-Autumn, Halloween, Christmas and my birthday. The menu shows any of them on any day
+- **Phone VR:** works with a cardboard-style viewer, no headset needed
+- English and Traditional Chinese, day and night, with music and sounds generated in the browser
 
 ### Controls
+
+**Map**
+
+| | Computer | Phone |
+|---|---|---|
+| Move the map | Drag | Drag |
+| Zoom | Scroll | Pinch |
+| Turn | Right-drag | Twist with two fingers |
+| Open a building | Click it | Tap it |
+
+**Walking**
 
 | | Computer | Phone |
 |---|---|---|
 | Move | W A S D, arrow keys, or click the ground | Joystick, or tap the ground |
 | Jump | Space | Jump button |
+| Scooter | R | Ride button |
 | Turn the camera | Drag | Drag |
-| Open a building | E | Yellow button |
+| Open a building, pet the cat or dog | E | Yellow button |
+| Throw the ball | F | Throw the ball button |
 
-In phone VR, look at a building to visit it, and hold the screen to walk.
+**Phone VR**
+
+Look at a building for a moment to visit it. To walk, look down at Walk, then look where you want to go. Look down again to stop.
 
 ### Built with
 
